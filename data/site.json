@@ -825,6 +825,11 @@
       "name": "AIDER_READ"
     },
     {
+      "job": "/tmp/apptainer-cache",
+      "login": "",
+      "name": "APPTAINER_CACHEDIR"
+    },
+    {
       "job": "",
       "login": "/etc/ai-agent-rules",
       "name": "COPILOT_CUSTOM_INSTRUCTIONS_DIRS"
@@ -844,8 +849,8 @@
     "maintenance": "status"
   },
   "login": {
-    "cpus": 8,
-    "memory_gib": 16,
+    "cpus": 16,
+    "memory_gib": 32,
     "tasks": 4096
   },
   "messages": {
@@ -861,21 +866,34 @@
   },
   "policy": {
     "cancel_after_hours": 2,
-    "cancel_warn_hours": 0,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": false,
     "gpu_jobs_use_defaults": false,
     "gpu_nodes_gpu_only": false,
-    "gpu_nodes_shared": false,
-    "gpu_type_defaulted": false,
+    "gpu_nodes_shared": true,
+    "gpu_type_defaulted": true,
+    "gpus_by_partition": {
+      "gpu-4farm": [
+        4
+      ],
+      "gpu-4farm-bf": [
+        4
+      ],
+      "gpu-8farm": [
+        8
+      ],
+      "gpu-8farm-bf": [
+        8
+      ]
+    },
     "gpus_per_node": [],
     "grace_days": 3,
     "idle_hours": 2,
     "inodes_per_tib": 0,
-    "interactive_jobs": true,
+    "interactive_jobs": false,
     "interactive_team_qos": false,
     "leave_grace_days": 60,
-    "max_cpus_per_gpu": 0,
+    "max_cpus_per_gpu": 26,
     "max_submit_jobs": null,
     "ports_closed": false,
     "shared_grace_days": 3,
@@ -908,7 +926,6 @@
       "title_en": "Jobs leaving GPUs idle",
       "values": {
         "slurm_usage_report_cancel_after_hours": 2,
-        "slurm_usage_report_cancel_warn_hours": 0,
         "slurm_usage_report_idle_hours": 2,
         "slurm_usage_report_idle_util_threshold": 5
       }
@@ -971,7 +988,6 @@
         "io_slow_seconds": {},
         "slurm_usage_report_io_cancel_after_hours": 0,
         "slurm_usage_report_io_cancel_jobs": "enforce",
-        "slurm_usage_report_io_cancel_warn_hours": 1,
         "slurm_usage_report_io_cancel_window_hours": 3,
         "slurm_usage_report_io_end_processes": "enforce",
         "slurm_usage_report_io_minutes": 15,
@@ -1215,6 +1231,7 @@
     "notify": "none"
   },
   "slurm": {
+    "default_time_seconds": 43200,
     "kill_wait_seconds": 120,
     "preempt_grace_seconds": 120,
     "preempt_user_signal": true,

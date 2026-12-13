@@ -70,7 +70,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 ### <!-- BEGIN GENERATED: rule:login-limits:title -->로그인 노드 한도<!-- END GENERATED: rule:login-limits:title --> (<!-- BEGIN GENERATED: rule:login-limits:title_en -->Login node limits<!-- END GENERATED: rule:login-limits:title_en -->) { #login }
 
 <!-- BEGIN GENERATED: login:limits -->
-로그인 노드에서는 한 사람이 CPU 8개, 메모리 16 GiB, 프로세스 4,096개까지 쓸 수 있습니다.
+로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.
 <!-- END GENERATED: login:limits -->
 학습 같은 무거운 계산은 로그인 노드에서 돌리지 않고 잡으로 내 주세요. 확인: <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->
 
