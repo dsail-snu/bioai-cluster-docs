@@ -17,7 +17,7 @@ srun python align.py
 
 파티션을 적지 않으면 기본 CPU 파티션으로 갑니다. `--time`을 적지 않으면 12시간이 한도입니다.
 
-## GPU 잡
+## GPU 잡 { #gpu }
 
 GPU 잡은 `--account=gpu`로 제출하고, 파티션마다 정해진 GPU 수로만 받습니다.
 
