@@ -11,7 +11,7 @@ GPU는 모두가 함께 쓰는 자원입니다. 아래 규칙은 모든 사용�
 ### <!-- BEGIN GENERATED: rule:queued-jobs:title -->제출 잡 한도<!-- END GENERATED: rule:queued-jobs:title --> (<!-- BEGIN GENERATED: rule:queued-jobs:title_en -->Submitted job limit<!-- END GENERATED: rule:queued-jobs:title_en -->) { #submit }
 
 <!-- BEGIN GENERATED: rule:queued-jobs -->
-한 사람이 제출해 둘 수 있는 잡 수에 따로 한도는 없습니다.
+한 사람이 제출해 둘 수 있는 잡 수의 한도는 `usage submit`으로 봅니다. 배열 잡은 작업 하나하나를 셉니다.
 <!-- END GENERATED: rule:queued-jobs -->
 내 잡 수는 <!-- BEGIN GENERATED: rule:queued-jobs:check -->`usage submit`<!-- END GENERATED: rule:queued-jobs:check -->으로 봅니다.
 

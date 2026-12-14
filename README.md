@@ -2,24 +2,23 @@
 
 **English** | [한국어](README.ko.md)
 
-The user guide of `bioai-cluster`, the BioAI GPU cluster of Seoul National University. Its pages are in Korean.
+The user guide of `bioai-cluster`, the BioAI cluster of Seoul National University. Its pages are in Korean.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| `docs/` | The pages: getting started, guides, rules, help and notices |
+| `docs/` | The pages: getting started, rules, guides, reference and help |
 | `snippets/` | Text several pages share |
 | `data/site.json` | The cluster's numbers and limits, made from its configuration |
 | `zensical.toml` | The site's menu and settings |
 
 ## Repositories
 
-| Repository | Contents | Visibility |
-|---|---|---|
-| [deepops](https://github.com/12kimih/deepops) | What sets up the cluster, and the tools that check and build this site | Public |
-| bioai-cluster-config | The cluster's settings | Private |
-| bioai-cluster-docs | This repository | Public |
+| Repository | Contents |
+|---|---|
+| [deepops](https://github.com/12kimih/deepops) | What sets up the cluster, and the tools that check and build this site |
+| bioai-cluster-docs | This repository |
 
 ## Preview
 
@@ -36,11 +35,11 @@ Every page follows the [writing rules](https://github.com/12kimih/deepops/blob/m
 
 ```bash
 uv run pre-commit install
-git config deepops.sensitivePatterns <path to bioai-cluster-config/sensitive-patterns>
+git config --add deepops.sensitivePatterns <sensitive-patterns>  # administrators only
 uv run pre-commit run --all-files
 ```
 
-Never write a number or a limit by hand. Change the setting in the configuration repository, then write the facts again from DeepOps:
+Never write a number or a limit by hand. Change the setting in the cluster's configuration, then write the facts again from a DeepOps checkout of it:
 
 ```bash
 uv run scripts/docs/site_facts.py --public <path to bioai-cluster-docs>/data/site.json

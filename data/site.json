@@ -858,6 +858,95 @@
     "hold_ended": "Your membership ended on",
     "ssh_rate": "새 SSH 접속 차단"
   },
+  "names": {
+    "guide": "BioAI 클러스터 사용 가이드",
+    "name": "bioai-cluster",
+    "title": "BioAI cluster",
+    "title_ko": "BioAI 클러스터"
+  },
+  "partitions": [
+    {
+      "default": false,
+      "gpus": 0,
+      "max_time_seconds": 86400,
+      "name": "cpu-short",
+      "nodes": 20,
+      "preemptible": false,
+      "tier": 300
+    },
+    {
+      "default": true,
+      "gpus": 0,
+      "max_time_seconds": 604800,
+      "name": "cpu-standard",
+      "nodes": 20,
+      "preemptible": true,
+      "tier": 200
+    },
+    {
+      "default": false,
+      "gpus": 0,
+      "max_time_seconds": 2592000,
+      "name": "cpu-long",
+      "nodes": 20,
+      "preemptible": true,
+      "tier": 100
+    },
+    {
+      "default": false,
+      "gpus": 0,
+      "max_time_seconds": 604800,
+      "name": "cpu-farm",
+      "nodes": 20,
+      "preemptible": true,
+      "tier": 10
+    },
+    {
+      "default": false,
+      "gpus": 8,
+      "max_time_seconds": 86400,
+      "name": "gpu-8farm",
+      "nodes": 2,
+      "preemptible": false,
+      "tier": 300
+    },
+    {
+      "default": false,
+      "gpus": 8,
+      "max_time_seconds": 86400,
+      "name": "gpu-8farm-bf",
+      "nodes": 2,
+      "preemptible": true,
+      "tier": 100
+    },
+    {
+      "default": false,
+      "gpus": 8,
+      "max_time_seconds": 86400,
+      "name": "gpu-4farm",
+      "nodes": 5,
+      "preemptible": false,
+      "tier": 300
+    },
+    {
+      "default": false,
+      "gpus": 8,
+      "max_time_seconds": 86400,
+      "name": "gpu-4farm-bf",
+      "nodes": 5,
+      "preemptible": true,
+      "tier": 100
+    },
+    {
+      "default": false,
+      "gpus": 8,
+      "max_time_seconds": 86400,
+      "name": "gpu-h200",
+      "nodes": 1,
+      "preemptible": false,
+      "tier": 500
+    }
+  ],
   "paths": {
     "scratch": null,
     "shared": null,
@@ -865,6 +954,7 @@
     "software": null
   },
   "policy": {
+    "accounting_known": false,
     "cancel_after_hours": 2,
     "cpu_jobs_use_default_memory": false,
     "force_gpu_partition": false,
@@ -1233,9 +1323,9 @@
   "slurm": {
     "default_time_seconds": 43200,
     "kill_wait_seconds": 120,
-    "preempt_grace_seconds": 120,
+    "preempt_grace_seconds": 0,
     "preempt_user_signal": true,
-    "sigkill_after_seconds": 240
+    "sigkill_after_seconds": 120
   },
   "storage": {},
   "terms": [

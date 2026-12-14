@@ -1,7 +1,7 @@
 # Zensical site configuration. Content rules: deepops docs/deepops/docs-site-writing.md.
 [project]
-site_name = "BioAI GPU 클러스터 사용 가이드"
-site_description = "BioAI GPU 클러스터 사용법, 규정, 공지"
+site_name = "BioAI 클러스터 사용 가이드"
+site_description = "BioAI 클러스터 사용법과 규정"
 site_url = "https://dsail-snu.github.io/bioai-cluster-docs/"  # sensitive-guard: allow (public org URL)
 docs_dir = "docs"
 site_dir = "site"
@@ -11,6 +11,7 @@ nav = [
     "start/index.md",
     "start/connect.md",
     "start/first-job.md",
+    "start/slurm-basics.md",
   ] },
   { "규정" = [
     "policy/index.md",
@@ -19,10 +20,17 @@ nav = [
   ] },
   { "가이드" = [
     "guide/index.md",
+    "guide/job-recipes.md",
     "guide/containers.md",
+    "guide/modules.md",
     "guide/storage.md",
+    "guide/monitoring.md",
+    "guide/troubleshooting.md",
   ] },
-  { "공지" = "news/index.md" },
+  { "레퍼런스" = [
+    "reference/index.md",
+    "reference/slurm.md",
+  ] },
   { "도움 받기" = "help.md" },
 ]
 
@@ -81,13 +89,3 @@ pymdownx.snippets.base_path = ["snippets"]
 pymdownx.snippets.check_paths = true
 pymdownx.tabbed.alternate_style = true
 pymdownx.tasklist.custom_checkbox = true
-
-# Notices: one file per notice in docs/news/posts (deepops docs/deepops/docs-site-writing.md).
-[project.plugins.blog]
-blog_dir = "news"
-post_date_format = "long"
-post_url_format = "{date}/{slug}"
-
-[project.plugins.rss]
-match_path = "news/posts/.*"
-date_from_meta = { as_creation = "date" }
