@@ -67,7 +67,7 @@ srun python train.py
 - CPU와 메모리는 GPU 수에 맞춰 정해진 만큼 붙습니다. `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 적을 수 없고,
   `--cpus-per-task`, `--cpus-per-gpu`는 무시됩니다. 태스크는 GPU 수보다 많을 수 없습니다.
 
-## 4. GPU 노드에서 CPU만 쓰는 잡
+## 4. GPU 노드에서 CPU만 쓰는 잡 { #cpu-on-gpu }
 
 GPU 노드에도 GPU 없이 CPU만 쓰는 잡을 낼 수 있습니다. 각 GPU 몫으로 묶인 CPU는 쓸 수 없고, 남은 몇 개만
 쓸 수 있습니다. QoS는 `low`라서 GPU 잡에 밀려날 수 있습니다. 아래 예시가 한 노드에서 받을 수 있는 가장 큰 크기입니다.

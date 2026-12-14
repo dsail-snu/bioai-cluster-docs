@@ -54,6 +54,21 @@ QoS가 무엇인지는 [Slurm 레퍼런스](../reference/slurm.md#qos)에 있습
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
 <!-- END GENERATED: commands:table -->
 
+```bash
+usage                 # 모든 규칙의 내 현황을 한 화면에
+usage gpu <JOBID>     # 그 잡이 받은 GPU를 실제로 얼마나 썼는지
+usage storage         # /home, /data 경로별 내 사용량과 한도
+usage io              # 공유 스토리지 I/O 가운데 내 몫
+usage submit          # 지금 새 잡을 낼 수 있는지, 없다면 그 이유
+usage login-node      # 이 로그인 노드에서 내가 쓰는 CPU, 메모리, 프로세스 수
+usage -h              # 전체 하위 명령과 옵션
+```
+
+- 잡이 제출할 때 거부되거나 오래 기다리면 먼저 `usage submit`과 `qos`를 보세요.
+- 내 디렉터리 크기를 알려고 `du`를 돌리지 마세요. 큰 트리의 `du`는 파일 서버를 모든 사람에게 느리게 만듭니다.
+  사용량은 `usage storage`가 바로 보여 줍니다.
+- 이 명령들은 모두 `--json`으로 결과를 내보낼 수 있어 스크립트와 AI 에이전트가 읽기 좋습니다.
+
 ## Slurm 기본 명령
 
 ### 노드와 자원
@@ -91,6 +106,12 @@ sacct -S today -X --format=JobID,JobName,State,Elapsed
 - `MaxRSS`로 실제 메모리 사용량을 보고 다음 잡의 요청량을 조정하세요.
 - `State`, `ExitCode`로 실패 원인을 추적합니다. -> [문제 해결](troubleshooting.md)
 
+## 내 잡이 실행 중인 노드 { #nodes }
+
+- `sq`: 내 잡의 **NODE(REASON)** 열에 나옵니다. 실행 중인 잡은 그 노드가, 대기 중인 잡은 대기 사유가 보입니다.
+- `scontrol show job <JOBID>`: `NodeList`에 노드가, `AllocTRES`에 받은 GPU 수가 나옵니다.
+- `usage gpu <JOBID>`: 잡이 실행된 노드와 GPU 수, 그 GPU의 사용률, 메모리, 전력을 보여 줍니다.
+
 ## 내 잡이 GPU를 잘 쓰는지 { #gpu }
 
 노드에 들어가지 않고 보려면 `usage gpu <JOBID>`를 씁니다. 잡이 실행된 노드와 GPU 수, 그 GPU의 사용률, 메모리, 전력을
@@ -111,6 +132,9 @@ htop                    # CPU, 메모리
 - <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->은 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 웹 대시보드
+
+클러스터의 노드, GPU, 잡, 스토리지 상태를 브라우저에서 그래프로 볼 수 있습니다. 잡을 내기 전에 지금 얼마나 바쁜지
+가늠할 때 쓰세요.
 
 <!-- BEGIN GENERATED: service:dashboard -->
 대시보드 주소는 관리자에게 문의해 주세요.

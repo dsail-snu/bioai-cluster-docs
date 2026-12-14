@@ -68,7 +68,7 @@ nvcc --version               # 로드된 버전 확인
 !!! tip "로그인 노드에서 `nvidia-smi`가 안 될 때"
     로그인 노드에는 GPU가 없습니다. GPU는 GPU 잡 안에서 확인하세요. ([첫 잡 제출하기](../start/first-job.md#gpu))
 
-## Python 환경 (uv)
+## uv로 만드는 Python 환경 { #python-환경-uv }
 
 Python 환경은 **[uv](https://docs.astral.sh/uv/)를 권장합니다.** 환경은 프로젝트 디렉터리 안에 생기고,
 `uv.lock` 덕분에 누가 어디서 실행해도 같은 패키지 버전을 씁니다. 설치가 빠르고, 내려받은 패키지는

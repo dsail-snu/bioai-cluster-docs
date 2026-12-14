@@ -133,7 +133,7 @@ Enroot는 이미지를 풀어 놓는 런타임, 캐시, 데이터 경로를 공�
 - 노드 로컬 데이터는 잡이 끝나면 지워질 수 있습니다. 보관용으로 쓰지 마세요.
 - 보관하고 싶은 이미지는 **`.sqsh` 파일로 만들어 `/home`이나 `/data`에** 두세요.
 
-## Apptainer (Singularity)
+## Apptainer와 Singularity { #apptainer }
 
 SIF 파일 하나로 실행합니다. 이미지를 받는 것은 로그인 노드에서, 실행은 잡 안에서 합니다.
 
@@ -155,7 +155,7 @@ apptainer exec --nv pytorch.sif python train.py
 - 이미지를 새로 만들어야 하면 `apptainer build --fakeroot`를 CPU 잡 안에서 써 주세요.
 - 잡 안에서는 Apptainer 캐시(`APPTAINER_CACHEDIR`)가 잡의 `/tmp`를 가리킵니다. -> [환경 변수](storage.md#environment)
 
-## 비공개 레지스트리 (인증)
+## 비공개 레지스트리 인증 { #registry-auth }
 
 NGC의 일부 이미지나 비공개 레지스트리는 로그인이 필요합니다. Enroot는 `~/.config/enroot/.credentials` 파일(netrc 형식)에서
 인증 정보를 읽습니다.

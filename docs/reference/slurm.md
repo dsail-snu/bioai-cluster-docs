@@ -8,7 +8,7 @@
 | 명령 | 용도 |
 |---|---|
 | `sbatch` | 배치 스크립트 제출 |
-| `srun` | 잡 스크립트 안에서 명령(step) 실행 |
+| `srun` | 잡 스크립트 안에서 명령 실행 |
 | `squeue` | 대기, 실행 중인 잡 조회 |
 | `scancel` | 잡 취소 |
 | `sinfo` | 노드, 파티션 상태 |
@@ -204,9 +204,9 @@ QoS(Quality of Service)는 잡의 **우선순위 단계, 최대 실행 시간, �
 | `short` | `cpu` | 3 | `medium`, `long` | 하루 | 256개 | - | `--time`이 하루 이하인 CPU 잡 (`--time`을 적지 않은 잡 포함) |
 | `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
 | `long` | `cpu` | 1 | 없음 | 30일 | 1,024개 | - | `--time`이 그보다 긴 CPU 잡 |
-| `high` | `h100x8`, `h100x4` | 2 | `low` | 하루 | - | `high`, `steinegger` 합쳐 1개 | `--qos=high`로 적은 잡 |
 | `low` | `h100x8`, `h100x4`, `h200` | 1 | 없음 | 하루 | - | - | GPU 파티션에서 `--qos`를 적지 않은 잡 |
-| `steinegger` | `h200` | 2 | 없음 | 7일 | - | `high`, `steinegger` 합쳐 1개 | 허락된 사람이 `--qos=steinegger`로 적은 잡 |
+| `high` | `h100x8`, `h100x4` | 2 | `low` | 하루 | - | `high`, `steinegger` 합쳐 1개 | `--qos=high`로 적은 잡 |
+| `steinegger` | `h200` | 2 | 없음 | 하루 | - | `high`, `steinegger` 합쳐 1개 | 허락된 사람이 `--qos=steinegger`로 적은 잡 |
 <!-- END GENERATED: qos:table -->
 
 - **단계**가 높은 잡이 먼저 시작합니다. 같은 단계에서는 최근에 적게 쓴 사람의 잡이 먼저입니다. -> [우선순위](#priority)
@@ -214,7 +214,7 @@ QoS(Quality of Service)는 잡의 **우선순위 단계, 최대 실행 시간, �
 - **CPU는 짧을수록 높은 단계입니다.** 대신 한 사람이 한 번에 쓸 수 있는 CPU는 짧은 QoS일수록 적습니다.
 - "한 사람이 한 번에"에 수가 적힌 QoS는 그만큼만 동시에 돌고, 나머지는 앞의 잡이 끝날 때까지 기다립니다.
   기다리는 이유는 `QOSMaxLicensePerUser`로 보입니다.
-- `steinegger`는 노드당 GPU 1, 2, 4, 8장을 받고, 파티션의 한도(하루)보다 길게 돌 수 있습니다.
+- `steinegger`는 `h200`에서 노드당 GPU 1, 2, 4, 8장을 받습니다. 최대 실행 시간은 다른 GPU 잡처럼 하루입니다.
 - 한도를 처음부터 넘는 잡(예: `--qos=short --time=3-00:00:00`)은 기다리지 않고 제출할 때 거절됩니다.
 
 한도와 지금 쓰고 있는 양은 `qos`로 봅니다.
@@ -251,6 +251,15 @@ GPU를 요청한 잡은 `gpu`, 요청하지 않은 잡은 `cpu` 계정입니다(
 - 기다린 시간, 잡 크기, 파티션은 순서에 들어가지 않습니다. 단계와 fairshare가 같으면 먼저 낸 잡이 먼저입니다.
 - fairshare 점수는 단계 간격(10000)보다 훨씬 작아서, 단계를 넘지 않습니다.
 - 사용량은 GPU 잡은 GPU로, CPU 잡은 CPU로 셉니다. GPU 1장은 CPU 24개와 같은 양입니다.
+
+### Fairshare 예시 { #fairshare }
+
+Fairshare는 "최근에 덜 쓴 사람에게 먼저 차례를 주는" 점수입니다. 지난 사용량은 시간이 지날수록 적게 셉니다.
+
+- A와 B가 같은 시각에 `--gres=gpu:h100:4` 잡을 하나씩 냈습니다. 둘 다 `low`라서 QoS 단계는 같습니다.
+- A는 지난 며칠 동안 GPU를 많이 썼고, B는 거의 쓰지 않았습니다. 그러면 B의 fairshare 점수가 더 높습니다.
+- 노드가 비면 B의 잡이 먼저 시작합니다. A가 한동안 쓰지 않으면 A의 점수도 다시 올라갑니다.
+- 단계가 다른 잡 사이에서는 fairshare가 순서를 바꾸지 못합니다. B의 `low` 잡은 A의 `high` 잡보다 먼저 시작하지 않습니다.
 
 회복 속도(반감기) 같은 설정은 이렇게 확인합니다.
 
@@ -297,7 +306,10 @@ sshare -U                # 내 fairshare 점수
 
 ## GPU 잡의 자원 { #gpu }
 
-- GPU 파티션마다 노드당 받을 수 있는 GPU 수가 정해져 있습니다. 다른 수는 제출할 때 거부되고, 메시지에 그 파티션이 받는 수가 나옵니다.
+GPU 잡은 **GPU 종류와 노드당 GPU 수만** 적습니다. 파티션, QoS, 계정, CPU, 메모리는 제출할 때 클러스터가 정합니다.
+`--gres=gpu:h100:4`와 `--gpus-per-node=4`는 같은 요청입니다. 종류를 적지 않으면 `h100`입니다.
+
+### 파티션마다 받는 GPU 수 { #gpu-counts }
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
 - `h100x4`: 4
@@ -305,10 +317,48 @@ sshare -U                # 내 fairshare 점수
 - `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 
-- `steinegger` QoS는 `h200`에서 노드당 1, 2, 4, 8장을 받습니다.
-- CPU와 메모리는 GPU 하나에 정해진 만큼 붙습니다. `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 거절되고,
-  `--cpus-per-task`, `--cpus-per-gpu`, `--exclusive`는 무시됩니다. 태스크는 GPU 수보다 많을 수 없습니다.
-- GPU 노드에서 CPU만 쓰는 잡은 GPU 몫으로 묶이지 않은 몇 개의 CPU만 쓸 수 있습니다. -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md)
+- `h100x4`는 노드당 GPU 4장 잡과 CPU만 쓰는 잡을 받습니다.
+- `h100x8`은 노드당 GPU 8장 잡과 CPU만 쓰는 잡을 받습니다.
+- `h200`은 `low`로는 노드당 4장이나 8장을 받고, `steinegger` QoS로는 1, 2, 4, 8장을 받습니다. CPU만 쓰는 잡도 받습니다.
+- 모든 GPU 잡의 최대 실행 시간은 하루입니다. 더 긴 학습은 체크포인트를 남기고 이어서 다시 제출하세요.
+
+### 제출한 잡이 가는 곳 { #gpu-routing }
+
+제출할 때 클러스터가 GPU 종류와 노드당 수를 보고 그 수를 받는 파티션으로 보냅니다. `--partition`은 적지 않아도 됩니다.
+
+| 이렇게 내면 | 가는 파티션 | QoS |
+|---|---|---|
+| `--gres=gpu:h100:4` 또는 `--gpus-per-node=4` | `h100x4` | `low` |
+| `--gres=gpu:h100:8` 또는 `--gpus-per-node=8` | `h100x8` | `low` |
+| `--gres=gpu:h100:8 --qos=high` | `h100x8` | `high` |
+| `--gres=gpu:h200:4`, `--gres=gpu:h200:8` | `h200` | `low` |
+| `--gres=gpu:h200:2 --qos=steinegger` | `h200` | `steinegger` |
+| GPU 없이 `--cpus-per-task=8` | `cpu` | `--time`에 따라 `short`, `medium`, `long` |
+| GPU 없이 `--partition=h100x4 --cpus-per-task=8` | `h100x4` | `low` |
+
+받지 않는 수를 요청하면 제출할 때 바로 거부되고, 그 파티션이 받는 수가 함께 나옵니다.
+
+```text
+$ sbatch --gres=gpu:h100:2 train.sh
+sbatch: error: 2 GPUs per node is not taken. Partition h100x8 takes 8, h100x4 takes 4 GPUs per node.
+
+$ sbatch --gres=gpu:h200:2 train.sh
+sbatch: error: 2 GPUs per node is not taken. Partition h200 takes 4 or 8 GPUs per node.
+```
+
+여러 노드를 쓰는 잡은 `-N`으로 노드 수를 적고, 노드마다 같은 수를 요청합니다(예: `-N 2 --gres=gpu:h100:8`).
+`--gpus=16`처럼 잡 전체 수만 적고 `-N`을 빼면 노드 하나에 16장을 요청한 것으로 보고 거부합니다.
+
+### GPU에 붙는 CPU와 메모리 { #gpu-cpu-mem }
+
+- GPU 잡의 CPU와 메모리는 GPU 수에 맞춰 정해진 만큼 붙습니다. GPU 1장마다 CPU 24개(물리 코어 12개)와, CPU 하나에
+  9280 MiB씩 메모리가 붙습니다. GPU 4장 잡은 CPU 96개와 메모리 약 870 GiB를 받습니다.
+- `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 거부되고, `--cpus-per-task`, `--cpus-per-gpu`, `--exclusive`는 무시됩니다.
+  태스크는 GPU 수보다 많을 수 없습니다.
+- CPU 노드의 CPU만 쓰는 잡은 CPU 하나에 4320 MiB씩 메모리가 붙습니다. 메모리가 더 필요하면 CPU를 더 요청하세요.
+- GPU 노드에서 CPU만 쓰는 잡은 GPU 몫으로 묶이지 않은 CPU만 쓸 수 있습니다. 노드 하나에서 받을 수 있는 가장 큰 크기는
+  아래 링크의 예시에 있습니다. QoS는 `low`라서
+  `high` 잡에 밀려날 수 있습니다. -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md#cpu-on-gpu)
 
 실제로 받은 양은 이렇게 확인합니다.
 
@@ -364,7 +414,7 @@ sreport cluster AccountUtilizationByUser start=<YYYY-MM-DD> -t hours
 --chdir=DIR                      작업 디렉터리
 --export=ALL|NONE|VAR=<값>        환경 변수 전달
 
-# 컨테이너 (잡 안의 srun에)
+# 컨테이너: 잡 안의 srun에
 --container-image=  --container-mounts=  --container-workdir=
 ```
 

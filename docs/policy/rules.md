@@ -1,64 +1,118 @@
-# 사용 규정
+# 클러스터 사용 규정
 
-GPU는 모두가 함께 쓰는 자원입니다. 아래 규칙은 모든 사용자와 AI 에이전트에 똑같이 적용되며, 예외는 없습니다.
+!!! warning "모든 사용자가 반드시 숙지해야 합니다"
+    규정을 몰라서 생긴 불이익은 구제해 드리기 어렵습니다.
+    한 사람의 부주의가 다른 사람들의 연구 일정에 큰 지장을 줄 수 있습니다. 함께 쓰는 환경임을 배려해 주세요.
 
-터미널 명령(`usage`, `sq`, `qos`)은 영어로 답합니다. 각 규칙 제목 옆 괄호 안이 `usage`에 나오는 이름입니다.
+모든 사용자와 AI 에이전트가 지켜야 하는 클러스터 사용 규정입니다. 지금 유효한 규정은 이 페이지에 있고, 예외는 없습니다.
+<!-- BEGIN GENERATED: service:notify -->
+규정에 따른 자동 조치(잡 취소, 프로세스 종료, 파일 정리, 접속 차단)는 **알림 없이** 이루어집니다. DM이나 메일로 미리 알려 드리지 않으니, 이 규정 페이지가 안내입니다. 내 현황은 `usage`로 보실 수 있습니다.
+<!-- END GENERATED: service:notify -->
+
+`usage`는 같은 규칙을 터미널에서 영어 이름으로 보여 줍니다.
+
+## 핵심 요약
+
+1. **모든 계산은 `sbatch`로 제출하는 배치 잡**으로 하세요. 대화형 잡은 제출할 때 거부됩니다.
+2. **GPU는 실제로 쓰는 잡에만** 받으세요. GPU를 잡아 두기만 하는 잡은 예외 없이 금지이고, 쓰지 않는 GPU를 받은 잡은 알림 없이 취소됩니다.
+3. **SSH 키를 반드시 등록**하세요. 비밀번호를 여러 번 틀리면 접속 IP가 차단됩니다.
+4. **계정마다 `/home`과 `/data`에 스토리지 한도**가 있습니다. 넘으면 그곳에 더 쓸 수 없고 새 잡도 제출할 수 없습니다.
+5. **AI 에이전트(Claude Code, Codex CLI 등)는 쓸 수 있지만, 그 에이전트에 [AI 에이전트 규칙](ai-agents.md)을 반드시 넣어야 합니다.**
+   에이전트가 실행한 모든 일의 책임은 **전적으로 그 에이전트를 실행한 사용자**에게 있습니다.
 
 ## 잡 제출 규칙 { #jobs }
 
+모든 잡은 반드시 아래 규칙을 따라야 합니다.
+
 --8<-- "job-rules.md"
 
-### <!-- BEGIN GENERATED: rule:queued-jobs:title -->제출 잡 한도<!-- END GENERATED: rule:queued-jobs:title --> (<!-- BEGIN GENERATED: rule:queued-jobs:title_en -->Submitted job limit<!-- END GENERATED: rule:queued-jobs:title_en -->) { #submit }
+### <!-- BEGIN GENERATED: rule:queued-jobs:title -->제출 잡 한도<!-- END GENERATED: rule:queued-jobs:title --> { #submit }
 
 <!-- BEGIN GENERATED: rule:queued-jobs -->
 대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **200개**까지 제출해 둘 수 있습니다. 배열 잡은 작업 하나하나를 셉니다.
 <!-- END GENERATED: rule:queued-jobs -->
-내 잡 수는 <!-- BEGIN GENERATED: rule:queued-jobs:check -->`usage submit`<!-- END GENERATED: rule:queued-jobs:check -->으로 봅니다.
+앞의 잡이 끝나거나 필요 없는 잡을 취소하면 다시 제출할 수 있습니다. 내 잡 수는 <!-- BEGIN GENERATED: rule:queued-jobs:check -->`usage submit`<!-- END GENERATED: rule:queued-jobs:check -->으로 봅니다.
+
+### <!-- BEGIN GENERATED: rule:gpu-per-node:title -->노드당 GPU 수<!-- END GENERATED: rule:gpu-per-node:title --> { #gpu-per-node }
+
+GPU 파티션마다 잡 하나가 한 노드에서 받는 GPU 수가 정해져 있습니다. 다른 수는 제출할 때 거부됩니다.
+
+<!-- BEGIN GENERATED: policy:gpus_by_partition -->
+- `h100x4`: 4
+- `h100x8`: 8
+- `h200`: 4, 8
+<!-- END GENERATED: policy:gpus_by_partition -->
+
+!!! tip "파티션과 QoS가 무엇인지 모르겠다면"
+    `sq`는 파티션별로 남은 자원을, `qos`는 내가 쓸 수 있는 QoS와 한도를 보여 줍니다.
+    배경 설명은 [Slurm 레퍼런스: 파티션](../reference/slurm.md#partitions)과 [QoS](../reference/slurm.md#qos)를 보세요.
 
 ## GPU 사용
 
-### <!-- BEGIN GENERATED: rule:gpu-idle:title -->GPU 유휴 잡<!-- END GENERATED: rule:gpu-idle:title --> (<!-- BEGIN GENERATED: rule:gpu-idle:title_en -->Jobs leaving GPUs idle<!-- END GENERATED: rule:gpu-idle:title_en -->) { #gpu-idle }
+### <!-- BEGIN GENERATED: rule:gpu-idle:title -->GPU 유휴 잡<!-- END GENERATED: rule:gpu-idle:title --> { #gpu-idle }
 
 --8<-- "gpu-idle.md"
 
 <!-- BEGIN GENERATED: rule:gpu-idle:criterion -->GPU 사용률이 **5% 이하**이면 쓰지 않는 것으로 셉니다.<!-- END GENERATED: rule:gpu-idle:criterion --> 내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 봅니다.
 
-### <!-- BEGIN GENERATED: rule:gpu-outside-job:title -->Slurm 잡 밖 GPU 프로세스<!-- END GENERATED: rule:gpu-outside-job:title --> (<!-- BEGIN GENERATED: rule:gpu-outside-job:title_en -->GPU processes outside Slurm jobs<!-- END GENERATED: rule:gpu-outside-job:title_en -->) { #gpu-outside-job }
+!!! danger "GPU를 잡아 두기만 하는 잡"
+    `sleep`, `tail -f /dev/null`처럼 아무것도 하지 않는 잡, 내 요청이 올 때까지 기다리기만 하는 추론 서버처럼 **GPU를 잡아 두기만 하는
+    잡은 예외 없이 금지**입니다. 어느 QoS로 낸 잡이든 같습니다. 발견하면 바로 취소하고, 되풀이하면 이용을 제한합니다.
+
+### <!-- BEGIN GENERATED: rule:gpu-outside-job:title -->Slurm 잡 밖 GPU 프로세스<!-- END GENERATED: rule:gpu-outside-job:title --> { #gpu-outside-job }
+
+GPU를 쓰는 프로세스는 Slurm 잡 안에서만 실행하세요.
 
 <!-- BEGIN GENERATED: rule:gpu-outside-job -->
 Slurm 잡 밖에서 GPU를 쓰는 프로세스는 **금지**이며, 발견하면 바로 자동 종료합니다. 관리자에게 알립니다.
 <!-- END GENERATED: rule:gpu-outside-job -->
 
-### <!-- BEGIN GENERATED: rule:process-outside-job:title -->컴퓨팅 노드의 Slurm 잡 밖 프로세스<!-- END GENERATED: rule:process-outside-job:title --> (<!-- BEGIN GENERATED: rule:process-outside-job:title_en -->Processes outside Slurm jobs on compute nodes<!-- END GENERATED: rule:process-outside-job:title_en -->) { #process-outside-job }
+### <!-- BEGIN GENERATED: rule:process-outside-job:title -->컴퓨팅 노드의 Slurm 잡 밖 프로세스<!-- END GENERATED: rule:process-outside-job:title --> { #process-outside-job }
 
 <!-- BEGIN GENERATED: rule:process-outside-job -->
 컴퓨팅 노드에서는 Slurm 잡 안에서만 실행하세요. 컴퓨팅 노드에서 Slurm 잡 밖에서 실행하는 프로세스는(컨테이너 포함) **금지**이며, 발견하면 바로 자동 종료합니다.
 <!-- END GENERATED: rule:process-outside-job -->
 
-### 규정을 피하려는 행위 { #deception }
+### 실행 중인 잡의 노드에 들어가야 할 때
 
-GPU를 쓰는 것처럼 보이게 하는 인위적인 연산이나 주기적 부하, 판정 기준 바로 아래로 맞춘 부하, 프로세스 이름 위장,
-다른 사람 계정의 사용은 모두 규정을 피하려는 행위로 봅니다. 해당 잡은 바로 취소하고, 관리자 검토 뒤 이용을 영구히 제한합니다.
-코드 오류로 GPU가 놀다가 취소된 잡은 제재 대상이 아닙니다.
+작업 현황을 보거나 디버깅하려고 잡이 실행 중인 노드에 들어가야 한다면, 그 노드에 `ssh <노드 이름>`으로 접속하거나
+`srun --jobid=<JOBID> --overlap --pty bash`로 그 잡 안에 셸을 여세요. 어느 쪽이든 그 셸은 그 잡에 속해서 그 잡이 받은 자원만 씁니다. 그 셸에서 잡과 상관없는 계산을 새로 띄우지 마세요. -> [컴퓨팅 노드 접속](../start/connect.md#compute-nodes)
 
-## 접속
+### 규정을 피하는 행위 { #deception }
 
-### <!-- BEGIN GENERATED: rule:ssh-rate:title -->SSH 접속 빈도<!-- END GENERATED: rule:ssh-rate:title --> (<!-- BEGIN GENERATED: rule:ssh-rate:title_en -->SSH session rate<!-- END GENERATED: rule:ssh-rate:title_en -->) { #ssh-rate }
+GPU를 쓰는 것처럼 보이게 하는 인위적인 연산이나 주기적 부하, 프로세스 이름 위장, 다른 사람 계정의 사용은 모두 규정을 피하는 행위입니다.
+<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> 검사를 피하려고만 만든 인위적인 부하는 실제 계산이 아니므로, 그런 부하를 만드는 것 자체가 위반입니다.
+해당 잡은 바로 취소하고, 관리자 검토 뒤 이용을 영구히 제한합니다.
+
+이 밖에 **시스템 감시를 우회**해 자원을 점유하거나 **할당받지 않은 자원을 쓰면**, 예외 없이 엄중히 조치합니다.
+
+## 접속 보안
+
+보안을 위해 로그인 노드에는 **무차별 대입 방어**가 늘 동작합니다.
+
+- **비밀번호를 여러 번 틀리면 접속 IP가 차단**되고, 관리자가 풀 때까지 그 IP로는 접속할 수 없습니다. 차단 기준은 공개하지 않습니다.
+- 차단되었다면 <!-- BEGIN GENERATED: bot:unban -->관리자에게 해제를 요청해 주세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
+- **반드시 SSH 키를 등록**해 비밀번호 없이 접속하세요. -> [SSH 키 등록 방법](../start/connect.md)
+- 접속 주소와 포트는 계정을 받을 때 관리자가 알려 드립니다 (`<로그인 주소>`, `<SSH 포트>`).
+
+### <!-- BEGIN GENERATED: rule:ssh-rate:title -->SSH 접속 빈도<!-- END GENERATED: rule:ssh-rate:title --> { #ssh-rate }
+
+명령 하나마다 SSH 접속을 새로 열면 로그인 노드의 모든 사용자가 느려집니다. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(`ControlMaster`). -> [접속하기](../start/connect.md)
 
 <!-- BEGIN GENERATED: rule:ssh-rate -->
 한 사람이 **10분 동안 새 SSH 접속을 100번** 넘게 열면 새 접속이 **10분 동안 차단**됩니다. 차단 중에 계속 시도하면 최대 60분까지 늘어납니다. 열려 있는 접속은 유지됩니다.
 <!-- END GENERATED: rule:ssh-rate -->
+내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage login-node`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
 
-### <!-- BEGIN GENERATED: rule:outbound-connections:title -->외부 새 접속 빈도<!-- END GENERATED: rule:outbound-connections:title --> (<!-- BEGIN GENERATED: rule:outbound-connections:title_en -->Outbound connection rate<!-- END GENERATED: rule:outbound-connections:title_en -->) { #outbound-connections }
+### <!-- BEGIN GENERATED: rule:outbound-connections:title -->외부 새 접속 빈도<!-- END GENERATED: rule:outbound-connections:title --> { #outbound-connections }
 
-클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. SSH뿐 아니라 웹(80, 443) 말고 모든 포트에 해당합니다.
-여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
+클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
 
 <!-- BEGIN GENERATED: rule:outbound-connections -->
 한 사람이 클러스터에서 밖의 같은 주소로 웹(HTTP, HTTPS) 말고 SSH를 비롯한 새 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부됩니다. 밖의 TCP 25번 포트로는 접속할 수 없습니다.
 <!-- END GENERATED: rule:outbound-connections -->
 
-### <!-- BEGIN GENERATED: rule:tunnel:title -->터널 프로그램<!-- END GENERATED: rule:tunnel:title --> (<!-- BEGIN GENERATED: rule:tunnel:title_en -->Tunnel programs<!-- END GENERATED: rule:tunnel:title_en -->) { #tunnel }
+### <!-- BEGIN GENERATED: rule:tunnel:title -->터널 프로그램<!-- END GENERATED: rule:tunnel:title --> { #tunnel }
 
 내 PC에서 클러스터의 서비스에 접속할 때는 클러스터 밖의 서비스로 통로를 여는 터널 프로그램 대신 SSH 포트 포워딩을 쓰세요.
 
@@ -66,33 +120,101 @@ GPU를 쓰는 것처럼 보이게 하는 인위적인 연산이나 주기적 부
 cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이며, 접속을 차단하고 실행하면 바로 자동 종료합니다. 관리자에게 알립니다. Tailscale은 사용할 수 있습니다.
 <!-- END GENERATED: rule:tunnel -->
 
-## 로그인 노드
+### 외부 접속 { #exposed-port }
 
-### <!-- BEGIN GENERATED: rule:login-limits:title -->로그인 노드 한도<!-- END GENERATED: rule:login-limits:title --> (<!-- BEGIN GENERATED: rule:login-limits:title_en -->Login node limits<!-- END GENERATED: rule:login-limits:title_en -->) { #login }
+<!-- BEGIN GENERATED: policy:ports -->
+노트북이나 추론 서버에는 **SSH 포트 포워딩**으로 접속하세요. 혼자 쓰는 서버는 `127.0.0.1`로 여세요. 다른 주소로 열면 클러스터의 다른 사용자가 접속할 수 있습니다.
+<!-- END GENERATED: policy:ports -->
 
-<!-- BEGIN GENERATED: login:limits -->
-로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.
-<!-- END GENERATED: login:limits -->
-학습 같은 무거운 계산은 로그인 노드에서 돌리지 않고 잡으로 내 주세요. 확인: <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->
+## <!-- BEGIN GENERATED: rule:login-limits:title -->로그인 노드 한도<!-- END GENERATED: rule:login-limits:title --> { #login }
 
-## 스토리지
+로그인 노드는 모두가 함께 쓰는 접속 지점입니다. 안정성을 위해 **사용자별 자원 한도**가 걸려 있습니다. <!-- BEGIN GENERATED: login:limits -->로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.<!-- END GENERATED: login:limits -->
 
-### <!-- BEGIN GENERATED: rule:disk:title -->스토리지 한도<!-- END GENERATED: rule:disk:title --> (<!-- BEGIN GENERATED: rule:disk:title_en -->Storage limit<!-- END GENERATED: rule:disk:title_en -->) { #disk }
+- VS Code 접속, 코드 편집, AI 에이전트, 가벼운 작업에는 지장이 없는 수준입니다.
+- **학습 같은 무거운 계산은 반드시 `sbatch`로 컴퓨팅 노드에 제출**하세요. -> [첫 잡 제출하기](../start/first-job.md)
+- 원격 편집은 **VS Code Remote-SSH**를 쓰세요. VS Code Tunnel은 [터널 프로그램](#tunnel)이라 금지입니다.
 
-<!-- BEGIN GENERATED: quota:section -->
-사람마다 정해진 스토리지 한도는 없습니다. 사용량은 `usage storage`로 보실 수 있습니다.
-<!-- END GENERATED: quota:section -->
+내 사용량은 <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->로 봅니다.
+
+## <!-- BEGIN GENERATED: rule:disk:title -->스토리지 한도<!-- END GENERATED: rule:disk:title --> { #disk }
+
+계정마다 아래 스토리지 한도가 있습니다.
+
+| 공간 | 계정당 한도 |
+|---|---|
+| `/home` | 3 TB |
+| `/data` | 40 TB |
+
+- 둘 가운데 한 곳이라도 한도를 넘으면 **그곳에 더 쓸 수 없고**, **새 Slurm 잡도 제출할 수 없습니다**. 실행 중인 잡은 계속 실행됩니다.
+- 공간을 비워 한도 아래로 내려가면 다시 쓰고 제출하실 수 있습니다.
+- 경로별 내 사용량은 <!-- BEGIN GENERATED: rule:disk:check -->`usage storage`<!-- END GENERATED: rule:disk:check -->로 봅니다. -> [스토리지와 데이터](../guide/storage.md#quota)
+
+### 한도 예외 { #disk-exception }
+
+논문 마감이 2주 안에 있거나 졸업 요건을 채워야 하는 경우처럼 **공간이 급하고 피할 수 없이 필요할 때만** 한도를 잠시 늘려 드립니다.
+
+- `/data`만, 한도의 1.5배인 **60 TB**까지 늘릴 수 있습니다.
+- 같은 때에 **최대 5명**, 연구실마다 **최대 1계정**까지입니다.
+
+필요하면 관리자에게 메일로 아래를 적어 신청해 주세요. 주소는 계정을 받을 때 함께 알려 드립니다. -> [도움 받기](../help.md)
+
+- 이름
+- 계정, 곧 로그인 아이디
+- 연구실
+- 기간
+- 이유
+
+## <!-- BEGIN GENERATED: rule:membership-end:title -->계정 종료<!-- END GENERATED: rule:membership-end:title --> { #leave }
+
+계정에 종료일이 정해져 있으면, 로그인은 종료일의 <!-- BEGIN GENERATED: policy:leave_grace_days -->14<!-- END GENERATED: policy:leave_grace_days -->일 뒤부터 막힙니다. 그 전에 파일을 옮겨 주세요.
+<!-- BEGIN GENERATED: bot:leave -->졸업 등으로 계정을 정리하실 때는 관리자에게 알려 주세요.<!-- END GENERATED: bot:leave -->
 
 ## 컨테이너
 
-컨테이너 사용법은 [컨테이너](../guide/containers.md)에 있습니다.
+컨테이너 사용법은 [컨테이너 가이드](../guide/containers.md)를 보세요.
 
-### <!-- BEGIN GENERATED: rule:container-outside-slurm:title -->컴퓨팅 노드의 Slurm 잡 밖 컨테이너<!-- END GENERATED: rule:container-outside-slurm:title --> (<!-- BEGIN GENERATED: rule:container-outside-slurm:title_en -->Containers outside Slurm jobs on compute nodes<!-- END GENERATED: rule:container-outside-slurm:title_en -->) { #containers }
+### <!-- BEGIN GENERATED: rule:container-outside-slurm:title -->컴퓨팅 노드의 Slurm 잡 밖 컨테이너<!-- END GENERATED: rule:container-outside-slurm:title --> { #containers }
 
 <!-- BEGIN GENERATED: rule:container-outside-slurm -->
 컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동 삭제합니다(볼륨은 남습니다). 관리자에게 알립니다.
 <!-- END GENERATED: rule:container-outside-slurm -->
 
-## <!-- BEGIN GENERATED: rule:membership-end:title -->소속 기간 종료<!-- END GENERATED: rule:membership-end:title --> (<!-- BEGIN GENERATED: rule:membership-end:title_en -->Membership end<!-- END GENERATED: rule:membership-end:title_en -->) { #leave }
+## 대시보드
 
-계정에 종료일이 정해져 있으면 로그인은 종료일의 <!-- BEGIN GENERATED: policy:leave_grace_days -->60<!-- END GENERATED: policy:leave_grace_days -->일 뒤부터 막히니, 그 전에 파일을 옮겨 주세요.
+노드와 GPU 상태 확인은 [모니터링 가이드](../guide/monitoring.md)를 보세요.
+
+## AI 사용 규정
+
+AI 코딩 에이전트(Claude Code, Codex CLI 등)는 로그인 노드에서 쓸 수 있습니다. 다만 에이전트는 사람보다 훨씬 빠르게, 지치지 않고
+명령을 반복합니다. 접속 재시도를 끝없이 되풀이하면 접속한 IP가 차단되고, 스케줄러 조회를 몰아서 보내면 모든 사람의 잡 제출과 조회가
+느려집니다. 에이전트가 GPU 잡을 열어 둔 채 다음 지시를 기다리면 그동안 다른 사람이 그 GPU를 쓰지 못합니다.
+
+그래서 사용하는 모든 에이전트에 **[AI 에이전트 규칙](ai-agents.md)을 반드시 넣어야** 합니다. 넣는 방법은 그 페이지 첫머리에 있습니다.
+에이전트가 실행한 모든 일의 책임은, 규칙을 어긴 일까지 **전적으로 그 에이전트를 실행한 사용자**에게 있습니다.
+GPU를 먼저 쓰려고 미리 잡아 두기, GPU를 놀리거나 예약만 해 두기, 스케줄러와 클러스터의 검사를 속이거나 방해하기처럼
+다른 사용자를 방해하는 일은 사람이 하든 에이전트가 하든 **엄격히 금지**되며 제재 대상입니다.
+
+## 위반 시 조치
+
+| 행위 | 결과 |
+|---|---|
+| GPU를 잡아 두기만 하는 잡 | 바로 취소, 되풀이하면 이용 제한 |
+| <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job --> | 알림 없이 자동 취소 |
+| Slurm 잡 밖 GPU 프로세스, 컴퓨팅 노드의 잡 밖 프로세스와 컨테이너 | 바로 자동 종료 |
+| 규정을 피하는 행위, 다른 사람 계정 사용, 시스템 감시 우회 | 잡 취소, 관리자 검토 뒤 이용 영구 제한 |
+| 비밀번호 반복 오류 | 접속 IP 차단 |
+| 스토리지 한도 초과 | 그 공간의 쓰기와 새 잡 제출 거부 |
+| AI 에이전트 규칙 위반 | 해당 잡 종료, 클러스터 이용 제한 가능 |
+
+## 제출 전 체크리스트
+
+- [ ] `sbatch`로 제출하나요? 대화형 잡은 거부됩니다.
+- [ ] GPU 잡이라면 GPU 종류와 수만 적었나요? 노드당 GPU 수는 그 파티션이 받는 수인가요?
+- [ ] 메모리 옵션(`--mem` 등)을 적지 않았나요?
+- [ ] `--time`을 실제로 걸리는 시간에 가깝게 적었나요?
+- [ ] `low`로 실행되는 긴 잡이라면 선점에 대비해 체크포인트를 남기나요?
+- [ ] 잡이 받은 GPU를 실제로 쓰나요? GPU를 잡아 두기만 하는 잡은 금지입니다.
+- [ ] `/home`과 `/data`의 내 사용량이 한도 안인가요? (`usage storage`)
+- [ ] AI 에이전트가 제출한다면 그 에이전트에 [AI 에이전트 규칙](ai-agents.md)을 넣었나요?
+
+실제 명령 예시는 [잡 레시피](../guide/job-recipes.md)를 보세요.

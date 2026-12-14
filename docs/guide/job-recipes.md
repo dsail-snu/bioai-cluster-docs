@@ -37,7 +37,7 @@ mkdir -p logs && sbatch preprocess.sh
   시작합니다. `medium`과 `long` 잡은 더 짧은 잡에 밀려날 수 있으니 체크포인트를 남기세요. -> [QoS](../reference/slurm.md#qos)
 - 여러 노드에 걸친 MPI 잡은 `--nodes`와 `--ntasks-per-node`를 적고 `srun`으로 실행합니다. -> [MPI 잡](#mpi)
 
-## 한 노드의 GPU 여러 장 (DDP) { #ddp }
+## 한 노드의 GPU 여러 장으로 DDP 학습 { #ddp }
 
 같은 노드의 GPU를 `torchrun`으로 모두 씁니다.
 

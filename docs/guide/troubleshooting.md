@@ -27,13 +27,13 @@
 **계산은 `sbatch`로 컴퓨팅 노드에 제출**하세요. 지금 얼마나 쓰고 있는지는 `usage login-node`로 봅니다.
 -> [첫 잡 제출하기](../start/first-job.md)
 
-## 잡이 실행되지 않을 때 (Pending) { #pending }
+## 잡이 실행되지 않고 대기할 때 { #pending }
 
 `squeue --me`의 `NODELIST(REASON)` 열이나 `sq`에 대기 사유가 나옵니다. `sq -W`는 대기 사유를 종류별로 묶어 보여 줍니다.
 
 | 사유 | 뜻 | 대처 |
 |------|-----|------|
-| `Resources` | 요청한 만큼의 자원이 아직 비지 않음 | 기다리기. `--time`을 줄이면 빈틈(backfill)에 먼저 들어갈 수 있음 |
+| `Resources` | 요청한 만큼의 자원이 아직 비지 않음 | 기다리기. `--time`을 줄이면 빈틈에 먼저 들어갈 수 있음 |
 | `Priority` | 우선순위가 더 높은 잡이 앞에 있음 | 기다리기. `--time`을 실제에 가깝게 줄이면 더 빨리 시작될 수 있음 |
 | `QOSMaxLicensePerUser` | `high`나 `steinegger` 잡이 이미 하나 돌고 있음 (한 사람에 하나) | 앞의 잡이 끝나면 시작됨. 급하지 않으면 `--qos`를 빼고 `low`로 내기 |
 | `AssocMaxJobsLimit` | 그 계정으로 동시에 실행할 수 있는 내 잡 수에 도달 | 내 다른 잡이 끝나면 시작됨. 한도는 `sacctmgr show assoc user=$USER format=Account,MaxJobs` |
@@ -61,9 +61,9 @@ QoS와 우선순위의 배경은 [Slurm 레퍼런스](../reference/slurm.md#qos)
 
 제출할 때 거부되면 이유가 화면에 바로 나옵니다. 새 잡을 낼 수 있는지와 그 이유는 `usage submit`으로도 봅니다.
 
-### 대화형 잡이 거부돼요 (`salloc`, `srun`)
+### 대화형 잡이 거부돼요 { #interactive }
 
-이 클러스터에서는 대화형 잡을 쓰지 않습니다. 같은 명령을 배치 스크립트에 넣어 `sbatch`로 내세요. 디버깅도 짧은 배치 잡으로
+`salloc`이나 로그인 노드에서 바로 실행한 `srun`이 거부될 때입니다. 이 클러스터에서는 대화형 잡을 쓰지 않습니다. 같은 명령을 배치 스크립트에 넣어 `sbatch`로 내세요. 디버깅도 짧은 배치 잡으로
 하고, 출력은 `--output` 파일에서 `tail -f`로 봅니다. -> [잡 제출 규칙](../policy/rules.md#jobs)
 
 ### GPU 수가 맞지 않는다고 거부돼요
@@ -79,7 +79,7 @@ GPU 파티션마다 받을 수 있는 GPU 수가 정해져 있습니다. 메시�
 ### `Requested node configuration is not available`
 
 노드 하나가 가진 것보다 많은 자원을 요청했습니다. 예: 노드의 CPU나 메모리보다 많이, 또는 GPU 노드에서 CPU만 쓰는 잡에
-남은 CPU보다 많이. 노드별 자원은 `sq` 또는 `sinfo -N -l`로 확인하세요. -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md)
+남은 CPU보다 많이. 노드별 자원은 `sq` 또는 `sinfo -N -l`로 확인하세요. -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md#cpu-on-gpu)
 
 ### `Invalid account or account/partition combination specified`
 
@@ -104,25 +104,27 @@ QoS를, [QoS](../reference/slurm.md#qos) 표로 파티션마다 받는 QoS를 �
 
 ## 실행 중 문제
 
-### 코드나 컨테이너에서 GPU가 안 보여요 (`torch.cuda.is_available()`가 `False`)
+### 코드나 컨테이너에서 GPU가 안 보여요 { #no-gpu }
+
+`torch.cuda.is_available()`가 `False`일 때 확인할 것입니다.
 
 - GPU를 요청했는지 확인하세요(`--gres=gpu:h100:4`). GPU를 요청하지 않으면 0개입니다.
 - 잡 안에서 `echo $CUDA_VISIBLE_DEVICES`, `nvidia-smi`로 할당된 GPU를 확인하세요.
 - 로그인 노드에는 GPU가 없습니다. 잡 안에서 확인하세요.
 - pip 휠의 CUDA 버전과 드라이버가 맞는지 확인하세요. 애매하면 CUDA가 들어 있는 컨테이너를 쓰세요. -> [컨테이너](containers.md)
 
-### 잡이 메모리 부족으로 죽어요 (OOM, `oom-kill`)
+### 잡이 메모리 부족으로 죽어요 { #oom }
 
-잡은 할당받은 메모리까지만 쓸 수 있습니다.
+잡은 할당받은 메모리까지만 쓸 수 있습니다. 넘으면 `oom-kill`로 끝납니다.
 
 - 실제 사용량 확인: 끝난 잡은 `sacct -j <JOBID> --format=JobID,MaxRSS,ReqMem,State`,
   실행 중인 잡은 `sstat -j <JOBID> --format=MaxRSS`.
 - 모자라면 CPU를 더 요청하세요(CPU 잡). 메모리는 CPU 수에 맞춰 붙습니다. GPU 잡은 GPU 수에 맞춰 붙습니다.
 - CPU 노드에서 잡의 `/tmp`에 쓴 파일도 잡의 메모리로 셉니다. 큰 임시 파일은 `/data`에 두세요. -> [스토리지](storage.md)
 
-### 잡이 갑자기 다시 큐로 돌아갔어요 (REQUEUE)
+### 잡이 갑자기 다시 큐로 돌아갔어요 { #requeue }
 
-단계가 더 높은 QoS의 잡에 **선점**됐습니다(예: `low` 잡이 `high` 잡에, `long` 잡이 `short` 잡에).
+잡의 상태가 `REQUEUE`가 되었다면, 단계가 더 높은 QoS의 잡에 **선점**됐습니다(예: `low` 잡이 `high` 잡에, `long` 잡이 `short` 잡에).
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED 이면 선점 (-D: 다시 큐에 들어가기 전 기록까지)

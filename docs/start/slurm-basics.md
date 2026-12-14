@@ -2,19 +2,21 @@
 
 Slurm을 **한 번도 써 보지 않은 사람**을 위한 문서입니다. 개념부터 첫 잡 실행까지 차근차근 갑니다.
 
-## Slurm이란 (컴퓨팅 노드에 바로 접속하지 않는 이유)
+## Slurm을 쓰는 이유
+
+컴퓨팅 노드에 바로 접속해서 쓰지 않고 Slurm을 거치는 이유입니다.
 
 여러 사람이 여러 대의 노드를 나눠 씁니다. 각자 마음대로 노드에 접속해서 코드를 실행하면:
 
 - 누가 어떤 CPU와 GPU를 쓰는지 알 수 없고,
-- 두 사람이 같은 GPU를 동시에 써서 메모리 부족(OOM)으로 둘 다 죽고,
+- 두 사람이 같은 GPU를 동시에 써서 메모리 부족으로 둘 다 죽고,
 - 자원이 비어도 누가 먼저 쓸지 정리가 안 됩니다.
 
-**Slurm**은 이 문제를 해결하는 **작업 스케줄러(job scheduler)**입니다.
-"CPU 8개, 하루 동안 주세요. 이 스크립트를 실행해 주세요"라고 **잡(job)을 제출(submit)**하기만 하면 Slurm이:
+**Slurm**은 이 문제를 해결하는 **작업 스케줄러**입니다.
+"CPU 8개, 하루 동안 주세요. 이 스크립트를 실행해 주세요"라고 **잡을 제출**하기만 하면 Slurm이:
 
 1. 조건에 맞는 빈 노드를 찾고,
-2. 그 자원을 나에게 **독점 할당(allocation)**하고,
+2. 그 자원을 나에게 **독점 할당**하고,
 3. 스크립트를 실행하고,
 4. 끝나면 자원을 회수합니다.
 
@@ -26,12 +28,12 @@ Slurm을 **한 번도 써 보지 않은 사람**을 위한 문서입니다. 개�
 
 | 용어 | 뜻 |
 |------|-----|
-| **Job (잡)** | 내가 제출하는 작업 하나. 잡마다 고유 번호(JOBID)가 붙습니다. |
-| **Partition (파티션)** | 노드들의 묶음(큐). 파티션마다 노드와 최대 실행 시간이 다릅니다. 보통은 클러스터가 정해 줍니다. -> [파티션](../reference/slurm.md#partitions) |
-| **Account (계정)** | 사용량을 묶어 세는 단위. GPU 잡은 `gpu`, CPU 잡은 `cpu` 계정이고, 클러스터가 정해 줍니다. -> [계정](../reference/slurm.md#accounts) |
-| **QoS** | "Quality of Service". 잡의 우선순위 단계, 최대 실행 시간, 한도를 정하는 등급. CPU 잡은 `--time`으로, GPU 잡은 기본 `low`로 정해집니다. 내 것은 **`qos`**로 확인합니다. -> [QoS](../reference/slurm.md#qos) |
-| **선점 (preemption)** | 단계가 높은 QoS의 잡이 낮은 단계 QoS의 잡을 밀어내는 것. 밀려난 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#preemption) |
-| **GRES** | "Generic RESource". GPU 같은 특수 자원. `--gres=gpu:h100:4` = "노드당 H100 GPU 4장". |
+| **Job** | 내가 제출하는 작업 하나. 잡마다 고유 번호인 JOBID가 붙습니다. |
+| **Partition** | 노드들의 묶음. 이 클러스터에는 CPU 노드의 `cpu`, GPU 노드의 `h100x4`, `h100x8`, `h200`이 있습니다. GPU 잡은 요청한 GPU 종류와 수로 파티션이 정해지므로 적지 않아도 됩니다. -> [파티션](../reference/slurm.md#partitions) |
+| **Account** | 사용량을 묶어 세는 단위. 제출할 때 클러스터가 정합니다. GPU를 요청한 잡은 `gpu`, 요청하지 않은 잡은 `cpu`입니다. `--account`는 적지 않습니다. -> [계정](../reference/slurm.md#accounts) |
+| **QoS** | 잡의 우선순위, 최대 실행 시간, 한도를 정하는 등급. CPU 잡은 `--time`으로 `short`, `medium`, `long` 가운데 하나가 정해지고, GPU 잡은 기본이 `low`이며 `--qos=high`를 적으면 `high`입니다. 내 것은 **`qos`**로 확인합니다. -> [QoS](../reference/slurm.md#qos) |
+| **Preemption** | 한 QoS의 잡이 그 QoS가 밀어낼 수 있는 QoS의 잡을 밀어내고 그 자원을 쓰는 것. 파티션이 아니라 QoS로 정해집니다. `high`는 `low`를, `short`는 `medium`과 `long`을, `medium`은 `long`을 밀어냅니다. 밀려난 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#preemption) |
+| **GRES** | GPU 같은 특수 자원. `--gres=gpu:h100:4`는 "노드당 H100 GPU 4장"입니다. |
 
 ## 가장 많이 쓰는 명령 4개
 
@@ -48,7 +50,7 @@ Slurm을 **한 번도 써 보지 않은 사람**을 위한 문서입니다. 개�
     `srun`과 `salloc`으로 여는 대화형 잡은 이 클러스터에서 쓰지 않습니다(제출할 때 거부됩니다).
     잡 스크립트 **안에서** 쓰는 `srun`은 그 잡의 자원 안에서 명령을 실행하는 것이므로 괜찮습니다.
 
-## 실습 1: 자원 현황 보기 (`sq`, `sinfo`, `squeue`)
+## 실습 1: `sq`, `sinfo`, `squeue`로 자원 현황 보기
 
 ```bash
 sq                                       # 내 잡, 파티션별로 남은 CPU, 메모리, GPU
@@ -57,10 +59,10 @@ sinfo -o "%P %.6D %.10c %.10m %.20G %t"  # 파티션/노드 수/CPU/메모리/GR
 squeue --me                              # 내 잡만
 ```
 
-`squeue`의 ST(state) 열: `R`(Running, 실행 중), `PD`(Pending, 대기 중), `CG`(Completing, 마무리 중).
+`squeue`의 ST 열: `R`(Running, 실행 중), `PD`(Pending, 대기 중), `CG`(Completing, 마무리 중).
 대기 중이면 NODELIST(REASON) 열에 **왜 대기하는지** 이유가 나옵니다(예: `Resources`, `Priority`). -> [문제 해결](../guide/troubleshooting.md#pending)
 
-## 실습 2: 배치 잡 제출하기 (`sbatch`)
+## 실습 2: `sbatch`로 배치 잡 제출하기
 
 제출하면 큐에 들어가고, 차례가 되면 알아서 실행되고, 출력은 파일로 저장됩니다. 셸을 켜 두지 않아도 됩니다.
 
@@ -122,7 +124,7 @@ sacct --starttime=today      # 오늘 내 잡들
 
 1. **모든 계산은 `sbatch`로 냅니다.** 로그인 노드에서 바로 돌리지 않습니다.
 2. **GPU 잡은 GPU 종류와 정해진 수만 적습니다(`--gres=gpu:h100:4`).** 파티션, QoS, 계정은 클러스터가 정합니다. -> [GPU 잡](first-job.md#gpu)
-3. **`--time`을 현실적으로 적으세요.** 짧을수록 빈틈(backfill)에 먼저 들어갑니다.
+3. **`--time`을 현실적으로 적으세요.** 짧을수록 빈틈에 먼저 들어갑니다.
 4. **밀려날 수 있는 잡(`low`, `medium`, `long`)은 체크포인트를 남기세요.** -> [체크포인트와 재시작](../guide/job-recipes.md#checkpoint)
 5. **GPU를 받았으면 바로 쓰세요.** <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->은 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 

@@ -18,10 +18,12 @@
 접속하면 **로그인 노드**에 있게 됩니다. 여기서 코드를 편집하고 Slurm에 잡을 제출합니다.
 계산은 로그인 노드가 아니라 **컴퓨팅 노드**에서 Slurm을 통해 실행됩니다.
 
-## SSH 키 등록 (가장 먼저)
+## SSH 키 등록 { #ssh-key }
+
+가장 먼저 해야 하는 단계입니다.
 
 !!! warning "왜 키를 쓰나요"
-    로그인 노드에는 무차별 대입(brute-force) 차단이 항상 켜져 있습니다. **비밀번호를 여러 번 틀리면 접속한 IP가
+    로그인 노드에는 무차별 대입 차단이 항상 켜져 있습니다. **비밀번호를 여러 번 틀리면 접속한 IP가
     차단되고, 관리자가 풀 때까지 그 IP로는 접속할 수 없습니다.** SSH 키로 접속하면 비밀번호를 틀릴 일이 없습니다.
 
 ### 1. 내 PC에서 SSH 키 만들기
@@ -48,9 +50,9 @@ ssh-copy-id -p <SSH 포트> <아이디>@<로그인 주소>
 ssh -p <SSH 포트> <아이디>@<로그인 주소>
 ```
 
-### 4. `~/.ssh/config`로 편하게 (강력 추천)
+### 4. `~/.ssh/config`로 편하게 접속하기
 
-내 PC의 `~/.ssh/config`에 아래를 넣어 두면 `ssh bioai` 한 줄로 접속됩니다.
+강력히 추천합니다. 내 PC의 `~/.ssh/config`에 아래를 넣어 두면 `ssh bioai` 한 줄로 접속됩니다.
 
 ```sshconfig
 Host bioai
@@ -83,9 +85,9 @@ ssh bioai
 
 - **VS Code Remote-SSH**는 위의 `~/.ssh/config`를 그대로 인식합니다. VS Code에서 `Remote-SSH: Connect to Host...` -> `bioai`를 선택하세요.
 - **VS Code Tunnel은 금지이며 차단됩니다.** 반드시 **Remote-SSH**를 쓰세요. -> [터널 프로그램](../policy/rules.md#tunnel)
-- Remote-SSH의 서버 프로세스도 로그인 노드의 내 자원 한도 안에서 실행됩니다. 확장(extension)을 너무 많이 켜 두면 느려질 수 있습니다.
+- Remote-SSH의 서버 프로세스도 로그인 노드의 내 자원 한도 안에서 실행됩니다. 확장 프로그램을 너무 많이 켜 두면 느려질 수 있습니다.
 
-## 로그인 노드 사용 규칙 (중요)
+## 로그인 노드 사용 규칙
 
 로그인 노드는 **모두가 함께 쓰는 현관**입니다. 여기서 무거운 계산(학습, 대용량 전처리 등)을 돌리면 다른 사람의 접속과
 편집까지 느려집니다. 그래서 <!-- BEGIN GENERATED: login:limits -->로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.<!-- END GENERATED: login:limits -->
@@ -109,8 +111,19 @@ squeue --me                  # 내 잡이 실행 중인 노드(NODELIST) 확인
 ssh <노드 이름>               # 그 노드에 접속. 여기서 nvidia-smi, htop 등으로 상태 확인
 ```
 
-잡이 실행 중인 노드가 여럿이면 그중 어느 노드에든 들어갈 수 있습니다. 컴퓨팅 노드에서 잡 밖으로 계산을 띄우지 마세요.
-[컴퓨팅 노드의 Slurm 잡 밖 프로세스](../policy/rules.md)는 자동으로 종료됩니다.
+`srun`으로 실행 중인 내 잡 안에 셸을 하나 더 열 수도 있습니다. 새 잡을 내는 것이 아니라 이미 실행 중인 내 잡에
+붙는 것이라, 대화형 잡을 막는 규칙에 걸리지 않습니다.
+
+```bash
+srun --jobid=<JOBID> --overlap --pty bash                  # 잡이 노드 하나에서 실행 중일 때
+srun --jobid=<JOBID> --overlap -w <노드 이름> -N1 --pty bash  # 여러 노드 가운데 한 곳
+```
+
+- 두 방법 모두 그 잡이 받은 CPU, 메모리, GPU 안에서만 돌고, 잡이 끝나면 셸도 끝납니다.
+- 잡이 없는 노드에는 들어갈 수 없습니다. 끝난 잡이나 대기 중인 잡에도 붙을 수 없습니다.
+- 잡이 실행 중인 노드가 여럿이면 그중 어느 노드에든 들어갈 수 있습니다.
+- 상태를 보고 디버깅하는 데만 쓰세요. 컴퓨팅 노드에서 잡 밖으로 계산을 띄우지 마세요.
+  [컴퓨팅 노드의 Slurm 잡 밖 프로세스](../policy/rules.md#process-outside-job)는 자동으로 종료됩니다.
 
 ## 첫 접속 후 점검 체크리스트
 
@@ -121,12 +134,12 @@ whoami; hostname              # 로그인 노드에 내 계정으로 들어왔�
 sinfo                         # 노드 상태가 보이면 Slurm 정상
 sq                            # 큐와 파티션별 남은 자원
 qos                           # 내가 쓸 수 있는 QoS와 한도
-sacctmgr show assoc user=$USER format=Account,QOS%40   # 내 계정(account): CPU 잡과 GPU 잡의 계정
+sacctmgr show assoc user=$USER format=Account,QOS%40   # 내 Slurm 계정: CPU 잡과 GPU 잡의 계정
 module avail 2>&1 | head      # 사용 가능한 소프트웨어 모듈
 usage                         # 규칙별 내 현황
 ```
 
-- 계정 목록에 `gpu`가 없으면 GPU 잡을 낼 수 없습니다. 필요하면 관리자에게 문의하세요. -> [도움 받기](../help.md)
+- 모든 사람이 `cpu`와 `gpu` 두 계정을 갖습니다. 둘 중 하나가 없으면 관리자에게 알려 주세요. -> [도움 받기](../help.md)
 - 모듈과 CUDA 환경 -> [소프트웨어 모듈](../guide/modules.md)
 - 공유 공간(`/home`, `/data`)과 그 쓰임 -> [스토리지와 데이터](../guide/storage.md)
 
