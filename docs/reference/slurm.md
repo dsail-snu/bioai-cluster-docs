@@ -30,7 +30,7 @@
 | `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
 | `usage gpu` | 잡의 실제 GPU 사용: 사용률, SM 활동, 메모리, 전력 (실행 중이거나 끝난 잡) |
 | `usage storage` | 내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일 |
-| `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 알림 여부 |
+| `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
 <!-- END GENERATED: commands:table -->
@@ -180,30 +180,44 @@
 ## 파티션 { #partitions }
 
 <!-- BEGIN GENERATED: partitions:table -->
-| 파티션 | 최대 실행 시간 | 노드 | 노드당 GPU | 우선순위 단계 | 밀려날 수 있음 |
-|---|---|---|---|---|---|
-| `cpu-short` | 하루 | 20대 | - | 300 | 아니요 |
-| `cpu-standard` (기본) | 7일 | 20대 | - | 200 | 예 |
-| `cpu-long` | 30일 | 20대 | - | 100 | 예 |
-| `cpu-farm` | 7일 | 20대 | - | 10 | 예 |
-| `gpu-8farm` | 하루 | 2대 | 8개만 | 300 | 아니요 |
-| `gpu-8farm-bf` | 하루 | 2대 | 8개만 | 100 | 예 |
-| `gpu-4farm` | 하루 | 5대 | 4개만 | 300 | 아니요 |
-| `gpu-4farm-bf` | 하루 | 5대 | 4개만 | 100 | 예 |
-| `gpu-h200` | 하루 | 1대 | 최대 8개 | 500 | 아니요 |
+| 파티션 | 최대 실행 시간 | 노드 | 노드당 GPU | 받는 QoS |
+|---|---|---|---|---|
+| `cpu` (기본) | 30일 | 20대 | - | `short`, `medium`, `long` |
+| `h100x8` | 하루 | 2대 | 8개만 | `high`, `low` |
+| `h100x4` | 하루 | 5대 | 4개만 | `high`, `low` |
+| `h200` | 하루 | 1대 | 4, 8개만 | `steinegger`, `low` |
 <!-- END GENERATED: partitions:table -->
 
-- CPU 잡은 `--partition`을 적지 않으면 기본 파티션으로 갑니다.
-- GPU 파티션은 `--account=gpu`로만 받습니다. 표에서 노드당 GPU가 "4개만"처럼 적힌 파티션은 노드마다 그 수로만 받습니다. -> [GPU 잡](../start/first-job.md#gpu)
-- 일부 파티션은 정해진 QoS로만 받습니다. 내가 쓸 수 있는 QoS와 그 한도는 `qos`로 봅니다. -> [QoS](#qos)
-- 같은 노드를 쓰는 파티션이 여럿이면 우선순위 단계가 높은 파티션의 잡이 먼저 시작되고, 낮은 단계의 잡을 밀어낼 수
-  있습니다. -> [선점](#preemption)
+- 파티션은 노드 묶음입니다. 보통은 적지 않아도 됩니다. CPU 잡은 `cpu`로, GPU 잡은 GPU 종류와 수에 맞는 파티션으로 갑니다.
+- 표에서 노드당 GPU가 "4개만"처럼 적힌 파티션은 노드마다 그 수로만 받습니다. -> [GPU 잡](../start/first-job.md#gpu)
+- 파티션마다 받는 QoS가 정해져 있습니다. -> [QoS](#qos)
 - 파티션의 지금 설정은 `scontrol show partition <이름>`으로 봅니다.
 
 ## QoS { #qos }
 
-QoS(Quality of Service)는 잡의 **우선순위와 한도**를 정하는 등급입니다. 이 클러스터에서는 파티션마다 QoS가 붙어 있어서,
-보통은 `--qos`를 적지 않아도 됩니다. 한 사람이 그 파티션에서 동시에 쓸 수 있는 CPU 수 같은 한도가 여기에 걸려 있습니다.
+QoS(Quality of Service)는 잡의 **우선순위 단계, 최대 실행 시간, 한 사람의 한도, 밀어내기**를 정합니다.
+보통은 `--qos`를 적지 않아도 됩니다. 제출할 때 클러스터가 정해 줍니다.
+
+<!-- BEGIN GENERATED: qos:table -->
+| QoS | 파티션 | 단계 | 밀어내는 QoS | 최대 실행 시간 | 한 사람의 CPU | 한 사람이 한 번에 | 받는 잡 |
+|---|---|---|---|---|---|---|---|
+| `short` | `cpu` | 3 | `medium`, `long` | 하루 | 256개 | - | `--time`이 하루 이하인 CPU 잡 (`--time`을 적지 않은 잡 포함) |
+| `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
+| `long` | `cpu` | 1 | 없음 | 30일 | 1,024개 | - | `--time`이 그보다 긴 CPU 잡 |
+| `high` | `h100x8`, `h100x4` | 2 | `low` | 하루 | - | `high`, `steinegger` 합쳐 1개 | `--qos=high`로 적은 잡 |
+| `low` | `h100x8`, `h100x4`, `h200` | 1 | 없음 | 하루 | - | - | GPU 파티션에서 `--qos`를 적지 않은 잡 |
+| `steinegger` | `h200` | 2 | 없음 | 7일 | - | `high`, `steinegger` 합쳐 1개 | 허락된 사람이 `--qos=steinegger`로 적은 잡 |
+<!-- END GENERATED: qos:table -->
+
+- **단계**가 높은 잡이 먼저 시작합니다. 같은 단계에서는 최근에 적게 쓴 사람의 잡이 먼저입니다. -> [우선순위](#priority)
+- **밀어내기**: 자원이 모자라면 단계가 높은 잡이 밀어내는 QoS의 잡을 멈추고 그 자리에서 시작합니다. -> [선점](#preemption)
+- **CPU는 짧을수록 높은 단계입니다.** 대신 한 사람이 한 번에 쓸 수 있는 CPU는 짧은 QoS일수록 적습니다.
+- "한 사람이 한 번에"에 수가 적힌 QoS는 그만큼만 동시에 돌고, 나머지는 앞의 잡이 끝날 때까지 기다립니다.
+  기다리는 이유는 `QOSMaxLicensePerUser`로 보입니다.
+- `steinegger`는 노드당 GPU 1, 2, 4, 8장을 받고, 파티션의 한도(하루)보다 길게 돌 수 있습니다.
+- 한도를 처음부터 넘는 잡(예: `--qos=short --time=3-00:00:00`)은 기다리지 않고 제출할 때 거절됩니다.
+
+한도와 지금 쓰고 있는 양은 `qos`로 봅니다.
 
 ```bash
 qos                  # 내가 쓸 수 있는 QoS, 우선순위, 한도, 지금 쓰고 있는 양
@@ -214,24 +228,31 @@ qos --help           # 전체 옵션 (항상 최신)
 
 ```bash
 sacctmgr show assoc user=$USER format=Account,User,QOS%50,MaxJobs,MaxSubmit
-sacctmgr show qos format=Name,Priority,MaxWall,MaxTRESPU%30,MaxTRESPerJob%30,MaxSubmitPU
+sacctmgr show qos format=Name,Priority,Preempt,MaxWall,MaxTRESPU%30,Flags%30
 ```
 
-- `MaxJobs`는 그 계정으로 **동시에 실행할 수 있는** 내 잡 수입니다. 넘는 잡은 `AssocMaxJobsLimit`으로 기다립니다.
-- `MaxSubmitPU`, `MaxSubmit`은 **제출해 둘 수 있는** 잡 수입니다. 넘는 잡은 제출할 때 거부됩니다. 내 현황은 `usage submit`으로 봅니다.
+### 계정 { #accounts }
+
+계정은 사용량을 묶어 세는 단위입니다. 모든 사람이 `cpu`와 `gpu` 두 계정을 갖고, 제출할 때 클러스터가 정합니다.
+GPU를 요청한 잡은 `gpu`, 요청하지 않은 잡은 `cpu` 계정입니다(GPU 노드에서 CPU만 쓰는 잡도 `cpu`). `--account`는 적지 않아도 됩니다.
+
+- `MaxSubmit`은 한 계정에 **제출해 둘 수 있는** 내 잡 수입니다(대기와 실행을 합쳐서). 넘는 잡은 제출할 때 거부됩니다.
+  내 현황은 `usage submit`으로 봅니다.
 
 ## 우선순위 { #priority }
 
-대기 중인 잡의 순서는 여러 요소를 합친 **우선순위 점수**(multifactor)로 정해집니다.
+대기 중인 잡의 순서는 두 가지로 정해집니다.
 
 | 요소 | 의미 |
 |---|---|
-| **파티션의 우선순위 단계** | 같은 노드를 두고 다투면 단계가 높은 파티션의 잡이 먼저입니다 |
-| **QoS** | QoS마다 우선순위가 있습니다 |
-| **Fairshare** | 최근에 적게 쓴 사람을 우대. 많이 쓸수록 점수가 내려가고, 시간이 지나면 서서히 회복됩니다 |
-| **기다린 시간** | 오래 기다린 잡일수록 조금씩 올라갑니다 |
+| **QoS 단계** | 단계가 높은 QoS의 잡이 먼저입니다. 우선순위 점수의 만 단위가 단계입니다(3단계는 30000대) |
+| **Fairshare** | 같은 단계 안에서 최근에 적게 쓴 사람이 먼저입니다(0~1000점). 많이 쓸수록 내려가고, 시간이 지나면 서서히 회복됩니다 |
 
-요소별 가중치와 회복 속도(반감기)는 클러스터 설정입니다. 확인하려면:
+- 기다린 시간, 잡 크기, 파티션은 순서에 들어가지 않습니다. 단계와 fairshare가 같으면 먼저 낸 잡이 먼저입니다.
+- fairshare 점수는 단계 간격(10000)보다 훨씬 작아서, 단계를 넘지 않습니다.
+- 사용량은 GPU 잡은 GPU로, CPU 잡은 CPU로 셉니다. GPU 1장은 CPU 24개와 같은 양입니다.
+
+회복 속도(반감기) 같은 설정은 이렇게 확인합니다.
 
 ```bash
 scontrol show config | grep -i '^Priority'
@@ -254,14 +275,15 @@ sshare -U                # 내 fairshare 점수
 
 ### 누가 누구를 선점하나
 
-- 같은 노드를 쓰는 파티션끼리, **우선순위 단계가 높은 파티션의 잡이 낮은 파티션의 잡을 밀어냅니다.**
-- 이름 끝이 `-bf`인 GPU 파티션은 같은 노드의 다른 GPU 파티션보다 단계가 낮습니다. 비어 있으면 바로 시작하지만 밀려날 수 있습니다.
-- 어느 파티션이 밀려날 수 있는지는 [파티션](#partitions) 표에 있습니다.
+- 자원이 모자라면 **QoS 단계가 높은 잡이 그 QoS가 밀어내는 QoS의 잡을 밀어냅니다.** 표는 [QoS](#qos)에 있습니다.
+- CPU에서는 `short`가 `medium`과 `long`을, `medium`이 `long`을 밀어냅니다.
+- GPU에서는 `high`가 `low`를 밀어냅니다. `h200`에는 `high`가 없어서 `low` 잡도 밀려나지 않습니다.
+- 밀려날 수 있는 잡(`medium`, `long`, `low`)은 체크포인트를 남기도록 짜 주세요.
 
 ### 선점되면 일어나는 일
 
 1. <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡에 곧바로 `--signal`로 정한 신호가 옵니다. 정하지 않았으면 모든 프로세스에 **SIGTERM**이 옵니다.<!-- END GENERATED: slurm:preempt_signal:now --> 막 시작한 잡도 선점될 수 있습니다.
-2. 그래도 끝나지 않은 프로세스는 선점부터 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->120<!-- END GENERATED: slurm:sigkill_after_seconds -->초 뒤 **SIGKILL**로 종료됩니다.
+2. 그래도 끝나지 않은 프로세스는 선점부터 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->240<!-- END GENERATED: slurm:sigkill_after_seconds -->초 뒤 **SIGKILL**로 종료됩니다.
 3. 배치 잡은 **requeue**됩니다. 큐로 돌아가 다시 실행되고, 체크포인트가 있으면 거기서 이어 갑니다.
 
 <!-- BEGIN GENERATED: slurm:preempt_signal:signal -->`--signal`로 정한 신호는 시간 만료가 다가올 때와 선점될 때 모두 옵니다. 선점 때는 `SIGTERM` 대신 그 신호가 곧바로 옵니다.<!-- END GENERATED: slurm:preempt_signal:signal -->
@@ -278,15 +300,14 @@ sshare -U                # 내 fairshare 점수
 - GPU 파티션마다 노드당 받을 수 있는 GPU 수가 정해져 있습니다. 다른 수는 제출할 때 거부되고, 메시지에 그 파티션이 받는 수가 나옵니다.
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
-- `gpu-4farm`: 4
-- `gpu-4farm-bf`: 4
-- `gpu-8farm`: 8
-- `gpu-8farm-bf`: 8
+- `h100x4`: 4
+- `h100x8`: 8
+- `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 
-- GPU 하나에 CPU와 메모리가 기본으로 붙습니다. CPU를 더 쓰려면 `--cpus-per-task`로 적되, GPU 하나에 최대
-  <!-- BEGIN GENERATED: policy:max_cpus_per_gpu -->26<!-- END GENERATED: policy:max_cpus_per_gpu -->개입니다.
-- `--cpus-per-gpu`는 이 클러스터에서 코어 단위로 셉니다. 1을 적으면 CPU 2개(코어 하나의 스레드 둘)입니다.
+- `steinegger` QoS는 `h200`에서 노드당 1, 2, 4, 8장을 받습니다.
+- CPU와 메모리는 GPU 하나에 정해진 만큼 붙습니다. `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 거절되고,
+  `--cpus-per-task`, `--cpus-per-gpu`, `--exclusive`는 무시됩니다. 태스크는 GPU 수보다 많을 수 없습니다.
 - GPU 노드에서 CPU만 쓰는 잡은 GPU 몫으로 묶이지 않은 몇 개의 CPU만 쓸 수 있습니다. -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md)
 
 실제로 받은 양은 이렇게 확인합니다.
@@ -323,11 +344,10 @@ sreport cluster AccountUtilizationByUser start=<YYYY-MM-DD> -t hours
 
 ```text
 # 자원
---partition=NAME                 파티션 (CPU 잡은 생략하면 기본)
---account=gpu                    GPU 잡의 계정
---gpus-per-node=N                노드당 GPU 수 (파티션마다 정해진 수)
---cpus-per-task=N                태스크당 CPU
---mem=NG / --mem-per-cpu=NG      메모리 (생략하면 CPU 수에 맞춰)
+--gres=gpu:TYPE:N                노드당 GPU 종류와 수 (파티션은 이것으로 정해짐)
+--qos=high                       밀려나지 않는 GPU 잡 (한 사람에 하나)
+--partition=NAME                 파티션 (보통 생략)
+--cpus-per-task=N                태스크당 CPU (CPU 잡만, 메모리는 CPU 수에 맞춰 붙음)
 --nodes=N                        노드 수
 --ntasks=N / --ntasks-per-node=N 태스크 분배
 

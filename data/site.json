@@ -666,8 +666,8 @@
               "metavar": ""
             }
           ],
-          "summary": "your share of the shared storage's disk time, your jobs' and logins' I/O, whether a notice is due",
-          "summary_ko": "공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 알림 여부",
+          "summary": "your share of the shared storage's disk time, your jobs' and logins' I/O, whether the I/O rule counts you",
+          "summary_ko": "공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부",
           "usage": "usage io [OPTIONS]"
         },
         {
@@ -866,85 +866,57 @@
   },
   "partitions": [
     {
-      "default": false,
-      "gpus": 0,
-      "max_time_seconds": 86400,
-      "name": "cpu-short",
-      "nodes": 20,
-      "preemptible": false,
-      "tier": 300
-    },
-    {
       "default": true,
       "gpus": 0,
-      "max_time_seconds": 604800,
-      "name": "cpu-standard",
-      "nodes": 20,
-      "preemptible": true,
-      "tier": 200
-    },
-    {
-      "default": false,
-      "gpus": 0,
       "max_time_seconds": 2592000,
-      "name": "cpu-long",
+      "name": "cpu",
       "nodes": 20,
-      "preemptible": true,
-      "tier": 100
-    },
-    {
-      "default": false,
-      "gpus": 0,
-      "max_time_seconds": 604800,
-      "name": "cpu-farm",
-      "nodes": 20,
-      "preemptible": true,
-      "tier": 10
+      "preemptible": null,
+      "qos": [
+        "short",
+        "medium",
+        "long"
+      ],
+      "tier": 1
     },
     {
       "default": false,
       "gpus": 8,
       "max_time_seconds": 86400,
-      "name": "gpu-8farm",
+      "name": "h100x8",
       "nodes": 2,
-      "preemptible": false,
-      "tier": 300
+      "preemptible": null,
+      "qos": [
+        "high",
+        "low"
+      ],
+      "tier": 1
     },
     {
       "default": false,
       "gpus": 8,
       "max_time_seconds": 86400,
-      "name": "gpu-8farm-bf",
-      "nodes": 2,
-      "preemptible": true,
-      "tier": 100
-    },
-    {
-      "default": false,
-      "gpus": 8,
-      "max_time_seconds": 86400,
-      "name": "gpu-4farm",
+      "name": "h100x4",
       "nodes": 5,
-      "preemptible": false,
-      "tier": 300
+      "preemptible": null,
+      "qos": [
+        "high",
+        "low"
+      ],
+      "tier": 1
     },
     {
       "default": false,
       "gpus": 8,
       "max_time_seconds": 86400,
-      "name": "gpu-4farm-bf",
-      "nodes": 5,
-      "preemptible": true,
-      "tier": 100
-    },
-    {
-      "default": false,
-      "gpus": 8,
-      "max_time_seconds": 86400,
-      "name": "gpu-h200",
+      "name": "h200",
       "nodes": 1,
-      "preemptible": false,
-      "tier": 500
+      "preemptible": null,
+      "qos": [
+        "steinegger",
+        "low"
+      ],
+      "tier": 1
     }
   ],
   "paths": {
@@ -954,25 +926,22 @@
     "software": null
   },
   "policy": {
-    "accounting_known": false,
-    "cancel_after_hours": 2,
-    "cpu_jobs_use_default_memory": false,
+    "accounting_known": true,
+    "cpu_jobs_use_default_memory": true,
     "force_gpu_partition": false,
-    "gpu_jobs_use_defaults": false,
+    "gpu_jobs_use_defaults": true,
     "gpu_nodes_gpu_only": false,
     "gpu_nodes_shared": true,
     "gpu_type_defaulted": true,
     "gpus_by_partition": {
-      "gpu-4farm": [
+      "h100x4": [
         4
       ],
-      "gpu-4farm-bf": [
-        4
-      ],
-      "gpu-8farm": [
+      "h100x8": [
         8
       ],
-      "gpu-8farm-bf": [
+      "h200": [
+        4,
         8
       ]
     },
@@ -983,8 +952,8 @@
     "interactive_jobs": false,
     "interactive_team_qos": false,
     "leave_grace_days": 60,
-    "max_cpus_per_gpu": 26,
-    "max_submit_jobs": null,
+    "max_cpus_per_gpu": 0,
+    "max_submit_jobs": 200,
     "ports_closed": false,
     "shared_grace_days": 3,
     "shared_stale_days": 60,
@@ -994,6 +963,123 @@
     "submit_holds_disk": false,
     "warn_fraction": 0.9
   },
+  "qos": [
+    {
+      "by_time": {
+        "first": true,
+        "max_seconds": 86400
+      },
+      "gpu_default": false,
+      "max_cpus_per_person": 256,
+      "max_wall_seconds": 86400,
+      "name": "short",
+      "own": false,
+      "partitions": [
+        "cpu"
+      ],
+      "preempt": [
+        "medium",
+        "long"
+      ],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 3
+    },
+    {
+      "by_time": {
+        "first": false,
+        "max_seconds": 604800
+      },
+      "gpu_default": false,
+      "max_cpus_per_person": 512,
+      "max_wall_seconds": 604800,
+      "name": "medium",
+      "own": false,
+      "partitions": [
+        "cpu"
+      ],
+      "preempt": [
+        "long"
+      ],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 2
+    },
+    {
+      "by_time": {
+        "first": false,
+        "max_seconds": null
+      },
+      "gpu_default": false,
+      "max_cpus_per_person": 1024,
+      "max_wall_seconds": 2592000,
+      "name": "long",
+      "own": false,
+      "partitions": [
+        "cpu"
+      ],
+      "preempt": [],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 1
+    },
+    {
+      "by_time": null,
+      "gpu_default": false,
+      "max_cpus_per_person": null,
+      "max_wall_seconds": 86400,
+      "name": "high",
+      "own": false,
+      "partitions": [
+        "h100x8",
+        "h100x4"
+      ],
+      "preempt": [
+        "low"
+      ],
+      "running_per_person": 1,
+      "shares_license": [
+        "high",
+        "steinegger"
+      ],
+      "tier": 2
+    },
+    {
+      "by_time": null,
+      "gpu_default": true,
+      "max_cpus_per_person": null,
+      "max_wall_seconds": 86400,
+      "name": "low",
+      "own": false,
+      "partitions": [
+        "h100x8",
+        "h100x4",
+        "h200"
+      ],
+      "preempt": [],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 1
+    },
+    {
+      "by_time": null,
+      "gpu_default": false,
+      "max_cpus_per_person": null,
+      "max_wall_seconds": 604800,
+      "name": "steinegger",
+      "own": true,
+      "partitions": [
+        "h200"
+      ],
+      "preempt": [],
+      "running_per_person": 1,
+      "shares_license": [
+        "high",
+        "steinegger"
+      ],
+      "tier": 2
+    }
+  ],
   "quota": {},
   "report_titles": {
     "disk": "스토리지 사용 현황",
@@ -1015,7 +1101,7 @@
       "title": "GPU 유휴 잡",
       "title_en": "Jobs leaving GPUs idle",
       "values": {
-        "slurm_usage_report_cancel_after_hours": 2,
+        "cluster_cancel_idle_gpus": "enforce",
         "slurm_usage_report_idle_hours": 2,
         "slurm_usage_report_idle_util_threshold": 5
       }
@@ -1072,6 +1158,10 @@
     {
       "action": "limit",
       "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 0,
+      "alert": "LoginProcessKilled",
       "anchor": "policy/rules/#login",
       "check": "usage login-node",
       "id": "login-limits",
@@ -1110,7 +1200,7 @@
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
       "title_en": "Containers outside Slurm jobs on compute nodes",
       "values": {
-        "cluster_stop_containers": "enforce"
+        "cluster_remove_containers": "enforce"
       }
     },
     {
@@ -1184,22 +1274,25 @@
       "admins_after_seconds": null,
       "admins_alerts": [
         {
-          "about": "외부 SSH 새 접속을 거부한 노드",
+          "about": "외부 새 접속을 거부한 노드",
           "after_seconds": 0,
-          "alert": "EgressSshRejected",
+          "alert": "EgressConnectionsRejected",
           "person_only": null
         }
       ],
       "after_seconds": 0,
-      "alert": "EgressSshUserRejected",
-      "anchor": "policy/rules/#outbound-ssh",
+      "alert": "EgressConnectionsUserRejected",
+      "anchor": "policy/rules/#outbound-connections",
       "check": "usage",
-      "id": "outbound-ssh",
-      "title": "외부 SSH 접속 빈도",
-      "title_en": "Outbound SSH rate",
+      "id": "outbound-connections",
+      "title": "외부 새 접속 빈도",
+      "title_en": "Outbound connection rate",
       "values": {
-        "egress_policy_ssh_burst": 30,
-        "egress_policy_ssh_rate": "20/minute"
+        "egress_policy_connection_burst": 30,
+        "egress_policy_connection_rate": "20/minute",
+        "egress_policy_denied_tcp_ports": [
+          25
+        ]
       }
     },
     {
@@ -1286,9 +1379,9 @@
   "slurm": {
     "default_time_seconds": 43200,
     "kill_wait_seconds": 120,
-    "preempt_grace_seconds": 0,
+    "preempt_grace_seconds": 120,
     "preempt_user_signal": true,
-    "sigkill_after_seconds": 120
+    "sigkill_after_seconds": 240
   },
   "storage": {},
   "terms": [
@@ -1872,10 +1965,11 @@
       "scope": [],
       "title_not": [
         "외부 SSH 제한",
+        "외부 SSH 접속 빈도",
         "아웃바운드 SSH"
       ],
-      "use": "외부 SSH 접속 빈도",
-      "why": "How often a person opens new SSH connections from the cluster to one outside address; 빈도 as the logins' rule (SSH 접속 빈도), 외부 for the direction."
+      "use": "외부 새 접속 빈도",
+      "why": "How often a person opens new connections from the cluster to one outside address, SSH and every port but the web's (owner 2026-12-14); 빈도 as the logins' rule (SSH 접속 빈도), 외부 for the direction."
     },
     {
       "not": [
@@ -2324,7 +2418,7 @@
   },
   "windows": {
     "maintenance": {
-      "end": "2026-12-16T00:00",
+      "end": "2026-12-31T00:00",
       "start": "2026-12-14T05:10"
     }
   }

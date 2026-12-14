@@ -25,9 +25,7 @@ Slurm 잡에서 Docker/NGC 이미지를 돌릴 때는 **Enroot와 Pyxis**가 가
 ```bash
 #!/bin/bash
 #SBATCH --job-name=ctr-train
-#SBATCH --partition=gpu-4farm
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4
+#SBATCH --gres=gpu:h100:4
 #SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%x-%j.out
 
@@ -146,9 +144,7 @@ apptainer pull pytorch.sif docker://nvcr.io/nvidia/pytorch:<태그>
 ```bash
 #!/bin/bash
 #SBATCH --job-name=sif-train
-#SBATCH --partition=gpu-4farm
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4
+#SBATCH --gres=gpu:h100:4
 #SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%x-%j.out
 
@@ -189,7 +185,7 @@ machine auth.docker.io login <Docker Hub 사용자명> password <Docker Hub 액�
 
 | 증상 | 원인과 해결 |
 |---|---|
-| 컨테이너 안에서 GPU가 안 보임 | GPU 잡으로 냈는지(`--account=gpu`, `--gpus-per-node`), Apptainer면 `--nv`를 붙였는지 확인 |
+| 컨테이너 안에서 GPU가 안 보임 | GPU를 요청했는지(`--gres=gpu:h100:4`), Apptainer면 `--nv`를 붙였는지 확인 |
 | 홈이 안 보임 | `--container-mounts=$HOME:$HOME` 또는 `--container-mount-home` 추가 |
 | `/data`가 안 보임 | `--container-mounts=/data/$USER:/data/$USER` 추가 |
 | 이미지 받기가 느림 | 한 번 `.sqsh`나 `.sif`로 저장한 뒤 재사용 |

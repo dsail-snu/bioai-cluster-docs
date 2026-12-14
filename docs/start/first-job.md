@@ -14,7 +14,9 @@ sq      # 내 잡, 파티션별로 남은 CPU, 메모리, GPU
 qos     # 내가 쓸 수 있는 QoS와 한도
 ```
 
-파티션마다 쓰는 노드, 최대 실행 시간, 다른 잡에 밀려날 수 있는지는 [파티션](../reference/slurm.md#partitions)에 정리해 두었습니다.
+파티션마다 쓰는 노드와 최대 실행 시간은 [파티션](../reference/slurm.md#partitions)에, QoS마다 우선순위와 밀려날 수 있는지는 [QoS](../reference/slurm.md#qos)에 정리해 두었습니다.
+
+파티션, QoS, 계정은 보통 적지 않아도 됩니다. 제출할 때 클러스터가 잡에 맞게 정해 줍니다.
 
 ## 2. CPU 잡
 
@@ -30,26 +32,27 @@ qos     # 내가 쓸 수 있는 QoS와 한도
 srun python align.py --threads "$SLURM_CPUS_PER_TASK"
 ```
 
-파티션을 적지 않으면 기본 CPU 파티션으로 갑니다. `--time`을 적지 않으면 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->이 한도입니다.
-메모리는 CPU 하나에 정해진 양이 기본으로 붙습니다. 더 필요하면 `--mem`(노드당)이나 `--mem-per-cpu`로 적어 주세요.
+- 파티션을 적지 않으면 CPU 파티션 `cpu`로 갑니다.
+- QoS는 `--time`으로 정해집니다. 하루 이하는 `short`, 7일 이하는 `medium`, 그보다 길면 `long`입니다.
+  짧은 QoS일수록 먼저 시작하고, 긴 QoS의 잡을 밀어낼 수 있습니다. -> [QoS](../reference/slurm.md#qos)
+- `--time`을 적지 않으면 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->이 한도이고, QoS는 `short`입니다.
+  실제로 걸리는 시간에 가깝게 적을수록 빨리 시작합니다.
+- 메모리는 CPU 하나에 정해진 양이 붙습니다. `--mem`, `--mem-per-cpu`는 적을 수 없습니다. 메모리가 더 필요하면 CPU를 더 요청하세요.
 
 ## 3. GPU 잡 { #gpu }
 
-GPU 잡은 `--account=gpu`로 제출하고, 파티션마다 정해진 GPU 수로만 받습니다.
+GPU 잡은 GPU 종류와 수만 적으면 됩니다. 파티션마다 노드당 받는 GPU 수가 정해져 있고, 수에 맞는 파티션으로 갑니다.
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
-- `gpu-4farm`: 4
-- `gpu-4farm-bf`: 4
-- `gpu-8farm`: 8
-- `gpu-8farm-bf`: 8
+- `h100x4`: 4
+- `h100x8`: 8
+- `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=train
-#SBATCH --partition=gpu-4farm
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4
+#SBATCH --gres=gpu:h100:4
 #SBATCH --time=1-00:00:00
 #SBATCH --output=%x-%j.out
 
@@ -58,19 +61,19 @@ srun python train.py
 ```
 
 - 다른 수를 요청하면 제출할 때 바로 거절되고, 이유가 화면에 나옵니다.
-- GPU 하나에 CPU와 메모리가 기본으로 붙습니다. CPU를 더 쓰려면 `--cpus-per-task`로 적어 주세요.
-  GPU 하나에 CPU는 최대 <!-- BEGIN GENERATED: policy:max_cpus_per_gpu -->26<!-- END GENERATED: policy:max_cpus_per_gpu -->개입니다.
-- `--cpus-per-gpu`는 이 클러스터에서 코어 단위로 셉니다. 1을 적으면 CPU 2개입니다.
-- 이름 끝이 `-bf`인 파티션은 같은 노드를 쓰는 다른 파티션의 잡에 밀려날 수 있는 대신, 비어 있으면 바로 시작합니다.
-  -> [선점](../reference/slurm.md#preemption)
+- GPU 종류를 적지 않으면 `h100`입니다. H200을 쓰려면 `--gres=gpu:h200:8`처럼 적습니다.
+- QoS를 적지 않으면 `low`입니다. 비어 있으면 바로 시작하지만, `high` 잡에 밀려날 수 있습니다.
+  밀리면 안 되는 잡은 `--qos=high`로 냅니다. `high` 잡은 한 사람이 한 번에 하나만 돌릴 수 있습니다. -> [QoS](../reference/slurm.md#qos)
+- CPU와 메모리는 GPU 수에 맞춰 정해진 만큼 붙습니다. `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 적을 수 없고,
+  `--cpus-per-task`, `--cpus-per-gpu`는 무시됩니다. 태스크는 GPU 수보다 많을 수 없습니다.
 
 ## 4. GPU 노드에서 CPU만 쓰는 잡
 
 GPU 노드에도 GPU 없이 CPU만 쓰는 잡을 낼 수 있습니다. 각 GPU 몫으로 묶인 CPU는 쓸 수 없고, 남은 몇 개만
-쓸 수 있습니다. 아래 예시가 한 노드에서 받을 수 있는 가장 큰 크기입니다.
+쓸 수 있습니다. QoS는 `low`라서 GPU 잡에 밀려날 수 있습니다. 아래 예시가 한 노드에서 받을 수 있는 가장 큰 크기입니다.
 
 ```bash
-sbatch --partition=gpu-4farm --account=gpu --cpus-per-task=16 --time=2:00:00 prep.sh
+sbatch --partition=h100x4 --cpus-per-task=16 --time=2:00:00 prep.sh
 ```
 
 ## 5. 제출과 확인

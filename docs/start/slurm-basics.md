@@ -27,11 +27,11 @@ Slurm을 **한 번도 써 보지 않은 사람**을 위한 문서입니다. 개�
 | 용어 | 뜻 |
 |------|-----|
 | **Job (잡)** | 내가 제출하는 작업 하나. 잡마다 고유 번호(JOBID)가 붙습니다. |
-| **Partition (파티션)** | 노드들의 묶음(큐). 파티션마다 최대 실행 시간과 우선순위 단계가 다릅니다. -> [파티션](../reference/slurm.md#partitions) |
-| **Account (계정)** | 사용량을 묶어 세는 단위. CPU 잡은 기본 계정으로, GPU 잡은 `--account=gpu`로 냅니다. |
-| **QoS** | "Quality of Service". 잡의 우선순위와 한도를 정하는 등급. 파티션마다 붙어 있어 따로 적지 않아도 됩니다. 내 것은 **`qos`**로 확인합니다. |
-| **선점 (preemption)** | 우선순위 단계가 높은 파티션의 잡이 같은 노드의 낮은 단계 파티션 잡을 밀어내는 것. 밀려난 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#preemption) |
-| **GRES** | "Generic RESource". GPU 같은 특수 자원. `--gpus-per-node=4` = "노드당 GPU 4장". |
+| **Partition (파티션)** | 노드들의 묶음(큐). 파티션마다 노드와 최대 실행 시간이 다릅니다. 보통은 클러스터가 정해 줍니다. -> [파티션](../reference/slurm.md#partitions) |
+| **Account (계정)** | 사용량을 묶어 세는 단위. GPU 잡은 `gpu`, CPU 잡은 `cpu` 계정이고, 클러스터가 정해 줍니다. -> [계정](../reference/slurm.md#accounts) |
+| **QoS** | "Quality of Service". 잡의 우선순위 단계, 최대 실행 시간, 한도를 정하는 등급. CPU 잡은 `--time`으로, GPU 잡은 기본 `low`로 정해집니다. 내 것은 **`qos`**로 확인합니다. -> [QoS](../reference/slurm.md#qos) |
+| **선점 (preemption)** | 단계가 높은 QoS의 잡이 낮은 단계 QoS의 잡을 밀어내는 것. 밀려난 잡은 큐로 돌아가 처음부터 다시 실행됩니다. -> [선점](../reference/slurm.md#preemption) |
+| **GRES** | "Generic RESource". GPU 같은 특수 자원. `--gres=gpu:h100:4` = "노드당 H100 GPU 4장". |
 
 ## 가장 많이 쓰는 명령 4개
 
@@ -93,12 +93,10 @@ tail -f logs/hello-<JOBID>.out   # 로그 실시간 보기
 | 지시문 | 의미 |
 |--------|------|
 | `--job-name=NAME` | 잡 이름 (`squeue`에 표시) |
-| `--partition=NAME` | 파티션. CPU 잡은 생략하면 기본 파티션, GPU 잡은 꼭 적습니다 |
-| `--account=gpu` | GPU 잡의 계정. GPU 파티션은 이 계정으로만 받습니다 |
-| `--cpus-per-task=N` | 태스크당 CPU 수 |
-| `--gpus-per-node=N` | 노드당 GPU 수. 파티션마다 정해진 수만 됩니다 |
-| `--mem=NG` | 노드당 메모리. 생략하면 CPU 수에 맞춰 붙습니다 |
-| `--time=D-HH:MM:SS` | 최대 실행 시간. 필요한 만큼만 |
+| `--gres=gpu:TYPE:N` | 노드당 GPU 종류와 수. 파티션마다 정해진 수만 되고, 파티션은 이것으로 정해집니다 |
+| `--cpus-per-task=N` | 태스크당 CPU 수 (CPU 잡). 메모리는 CPU 수에 맞춰 붙고, `--mem`은 적을 수 없습니다 |
+| `--time=D-HH:MM:SS` | 최대 실행 시간. 필요한 만큼만. CPU 잡은 이것으로 QoS가 정해집니다 |
+| `--qos=high` | 밀려나지 않는 GPU 잡. 한 사람이 한 번에 하나만 |
 | `--output=` / `--error=` | 로그 파일. `%x`=잡 이름, `%j`=JOBID, `%N`=노드 이름 |
 | `--array=0-9` | 배열 잡(같은 스크립트를 여러 번). -> [잡 레시피](../guide/job-recipes.md#array) |
 
@@ -123,9 +121,9 @@ sacct --starttime=today      # 오늘 내 잡들
 ## 특히 기억할 점
 
 1. **모든 계산은 `sbatch`로 냅니다.** 로그인 노드에서 바로 돌리지 않습니다.
-2. **GPU 잡은 `--partition`, `--account=gpu`, 정해진 GPU 수를 함께 적습니다.** -> [GPU 잡](first-job.md#gpu)
+2. **GPU 잡은 GPU 종류와 정해진 수만 적습니다(`--gres=gpu:h100:4`).** 파티션, QoS, 계정은 클러스터가 정합니다. -> [GPU 잡](first-job.md#gpu)
 3. **`--time`을 현실적으로 적으세요.** 짧을수록 빈틈(backfill)에 먼저 들어갑니다.
-4. **밀려날 수 있는 파티션에서는 체크포인트를 남기세요.** -> [체크포인트와 재시작](../guide/job-recipes.md#checkpoint)
+4. **밀려날 수 있는 잡(`low`, `medium`, `long`)은 체크포인트를 남기세요.** -> [체크포인트와 재시작](../guide/job-recipes.md#checkpoint)
 5. **GPU를 받았으면 바로 쓰세요.** <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->은 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 다음 단계

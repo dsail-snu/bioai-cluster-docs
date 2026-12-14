@@ -48,7 +48,7 @@ GPU 노드를 나눠 씁니다. 자원은 [Slurm](https://slurm.schedmd.com/)이
 
 1. **모든 계산은 `sbatch`로 제출하는 배치 잡으로 합니다.** 대화형 잡(`salloc`, 로그인 노드에서 바로 실행하는 `srun`)은
    제출할 때 거부됩니다. -> [잡 제출 규칙](policy/rules.md#jobs)
-2. **GPU 잡은 `--account=gpu`로 내고, 파티션마다 정해진 GPU 수로만 받습니다.** -> [GPU 잡](start/first-job.md#gpu)
+2. **GPU 잡은 GPU 종류와 수만 적습니다(`--gres=gpu:h100:4`). 파티션마다 정해진 GPU 수로만 받습니다.** -> [GPU 잡](start/first-job.md#gpu)
 3. **GPU를 놀리는 잡은 취소됩니다.** -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](policy/rules.md#gpu-idle)
 4. **무거운 작업은 로그인 노드에서 돌리지 마세요.** 로그인 노드에는 사람마다 자원 한도가 있습니다. -> [로그인 노드 한도](policy/rules.md#login)
 5. **`--time`을 현실적으로 적으세요.** 짧을수록 빈틈에 먼저 들어가 빨리 시작됩니다. -> [Backfill](reference/slurm.md#backfill)

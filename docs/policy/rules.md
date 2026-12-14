@@ -11,7 +11,7 @@ GPU는 모두가 함께 쓰는 자원입니다. 아래 규칙은 모든 사용�
 ### <!-- BEGIN GENERATED: rule:queued-jobs:title -->제출 잡 한도<!-- END GENERATED: rule:queued-jobs:title --> (<!-- BEGIN GENERATED: rule:queued-jobs:title_en -->Submitted job limit<!-- END GENERATED: rule:queued-jobs:title_en -->) { #submit }
 
 <!-- BEGIN GENERATED: rule:queued-jobs -->
-한 사람이 제출해 둘 수 있는 잡 수의 한도는 `usage submit`으로 봅니다. 배열 잡은 작업 하나하나를 셉니다.
+대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **200개**까지 제출해 둘 수 있습니다. 배열 잡은 작업 하나하나를 셉니다.
 <!-- END GENERATED: rule:queued-jobs -->
 내 잡 수는 <!-- BEGIN GENERATED: rule:queued-jobs:check -->`usage submit`<!-- END GENERATED: rule:queued-jobs:check -->으로 봅니다.
 
@@ -49,13 +49,14 @@ GPU를 쓰는 것처럼 보이게 하는 인위적인 연산이나 주기적 부
 한 사람이 **10분 동안 새 SSH 접속을 100번** 넘게 열면 새 접속이 **10분 동안 차단**됩니다. 차단 중에 계속 시도하면 최대 60분까지 늘어납니다. 열려 있는 접속은 유지됩니다.
 <!-- END GENERATED: rule:ssh-rate -->
 
-### <!-- BEGIN GENERATED: rule:outbound-ssh:title -->외부 SSH 접속 빈도<!-- END GENERATED: rule:outbound-ssh:title --> (<!-- BEGIN GENERATED: rule:outbound-ssh:title_en -->Outbound SSH rate<!-- END GENERATED: rule:outbound-ssh:title_en -->) { #outbound-ssh }
+### <!-- BEGIN GENERATED: rule:outbound-connections:title -->외부 새 접속 빈도<!-- END GENERATED: rule:outbound-connections:title --> (<!-- BEGIN GENERATED: rule:outbound-connections:title_en -->Outbound connection rate<!-- END GENERATED: rule:outbound-connections:title_en -->) { #outbound-connections }
 
-클러스터에서 밖의 서버로 SSH 접속을 짧은 시간에 여러 번 새로 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(`ControlMaster`).
+클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. SSH뿐 아니라 웹(80, 443) 말고 모든 포트에 해당합니다.
+여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
 
-<!-- BEGIN GENERATED: rule:outbound-ssh -->
-한 사람이 클러스터에서 밖의 같은 주소로 새 SSH 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부됩니다.
-<!-- END GENERATED: rule:outbound-ssh -->
+<!-- BEGIN GENERATED: rule:outbound-connections -->
+한 사람이 클러스터에서 밖의 같은 주소로 웹(HTTP, HTTPS) 말고 SSH를 비롯한 새 접속을 **1분에 20번** 넘게 열면, 넘는 접속은 거부됩니다. 밖의 TCP 25번 포트로는 접속할 수 없습니다.
+<!-- END GENERATED: rule:outbound-connections -->
 
 ### <!-- BEGIN GENERATED: rule:tunnel:title -->터널 프로그램<!-- END GENERATED: rule:tunnel:title --> (<!-- BEGIN GENERATED: rule:tunnel:title_en -->Tunnel programs<!-- END GENERATED: rule:tunnel:title_en -->) { #tunnel }
 
@@ -89,7 +90,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 ### <!-- BEGIN GENERATED: rule:container-outside-slurm:title -->컴퓨팅 노드의 Slurm 잡 밖 컨테이너<!-- END GENERATED: rule:container-outside-slurm:title --> (<!-- BEGIN GENERATED: rule:container-outside-slurm:title_en -->Containers outside Slurm jobs on compute nodes<!-- END GENERATED: rule:container-outside-slurm:title_en -->) { #containers }
 
 <!-- BEGIN GENERATED: rule:container-outside-slurm -->
-컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동으로 멈춥니다(컨테이너와 데이터는 남습니다). 관리자에게 알립니다.
+컨테이너는 Slurm 잡 안에서 실행하세요. 잡 밖의 컨테이너는 **금지**이며, 발견하면 바로 자동 삭제합니다(볼륨은 남습니다). 관리자에게 알립니다.
 <!-- END GENERATED: rule:container-outside-slurm -->
 
 ## <!-- BEGIN GENERATED: rule:membership-end:title -->소속 기간 종료<!-- END GENERATED: rule:membership-end:title --> (<!-- BEGIN GENERATED: rule:membership-end:title_en -->Membership end<!-- END GENERATED: rule:membership-end:title_en -->) { #leave }

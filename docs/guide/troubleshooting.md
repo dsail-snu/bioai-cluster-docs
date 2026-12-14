@@ -34,7 +34,8 @@
 | 사유 | 뜻 | 대처 |
 |------|-----|------|
 | `Resources` | 요청한 만큼의 자원이 아직 비지 않음 | 기다리기. `--time`을 줄이면 빈틈(backfill)에 먼저 들어갈 수 있음 |
-| `Priority` | 우선순위가 더 높은 잡이 앞에 있음 | 기다리기. 밀려날 수 있는 `-bf` 파티션도 검토 |
+| `Priority` | 우선순위가 더 높은 잡이 앞에 있음 | 기다리기. `--time`을 실제에 가깝게 줄이면 더 빨리 시작될 수 있음 |
+| `QOSMaxLicensePerUser` | `high`나 `steinegger` 잡이 이미 하나 돌고 있음 (한 사람에 하나) | 앞의 잡이 끝나면 시작됨. 급하지 않으면 `--qos`를 빼고 `low`로 내기 |
 | `AssocMaxJobsLimit` | 그 계정으로 동시에 실행할 수 있는 내 잡 수에 도달 | 내 다른 잡이 끝나면 시작됨. 한도는 `sacctmgr show assoc user=$USER format=Account,MaxJobs` |
 | `QOSMaxCpuPerUserLimit` 등 `QOSMax*PerUser` | 그 QoS로 한 사람이 동시에 쓸 수 있는 자원에 도달 | 내 잡이 끝나면 시작됨. `qos`로 한도와 사용량 확인 |
 | `QOSMax*PerJob`, `QOSMin*` | 잡 하나의 요청이 QoS의 한도를 넘거나 모자람 | 요청을 고치기 전에는 시작되지 않음. 취소하고 다시 제출 |
@@ -70,7 +71,9 @@ QoS와 우선순위의 배경은 [Slurm 레퍼런스](../reference/slurm.md#qos)
 GPU 파티션마다 받을 수 있는 GPU 수가 정해져 있습니다. 메시지에 그 파티션이 받는 수가 나옵니다. -> [GPU 잡](../start/first-job.md#gpu)
 
 <!-- BEGIN GENERATED: submit:refusals -->
+### `Job violates accounting/QOS policy`
 
+대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **200개**까지 제출해 둘 수 있습니다. 배열 잡은 작업 하나하나를 셉니다. 앞의 잡이 끝나거나 필요 없는 잡을 취소하면 다시 제출할 수 있습니다. 내 잡 수는 `squeue --me -h -r | wc -l`로 봅니다.
 <!-- END GENERATED: submit:refusals -->
 
 ### `Requested node configuration is not available`
@@ -80,18 +83,30 @@ GPU 파티션마다 받을 수 있는 GPU 수가 정해져 있습니다. 메시�
 
 ### `Invalid account or account/partition combination specified`
 
-그 파티션을 쓸 수 없는 계정으로 냈습니다. GPU 파티션은 `--account=gpu`로 냅니다. 내 계정은
+쓸 수 없는 계정을 적었습니다. `--account`는 적지 않아도 됩니다. 클러스터가 `cpu`나 `gpu`로 정합니다. 내 계정은
 `sacctmgr show assoc user=$USER format=Account,QOS%40`로 봅니다.
 
 ### `Invalid qos specification`
 
-쓸 수 없는 QoS를 지정했습니다. `qos`로 내가 쓸 수 있는 QoS를 확인하세요. 보통은 `--qos`를 적지 않아도 됩니다.
+쓸 수 없는 QoS를 지정했거나, 그 파티션이 받지 않는 QoS입니다(예: `h200`에 `high`, `cpu`에 `low`). `qos`로 내가 쓸 수 있는
+QoS를, [QoS](../reference/slurm.md#qos) 표로 파티션마다 받는 QoS를 확인하세요. 보통은 `--qos`를 적지 않아도 됩니다.
+
+### `Job violates accounting/QOS policy`
+
+잡 하나의 요청이 QoS의 한도를 넘습니다. 예: `--qos=short`에 하루보다 긴 `--time`, 한 사람의 CPU 한도보다 많은 CPU.
+`--qos`를 빼고 내면 `--time`에 맞는 QoS가 정해집니다.
+
+### 메모리나 CPU 옵션이 거절되거나 무시돼요
+
+- `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 적을 수 없습니다. 메모리는 CPU 하나(GPU 잡은 GPU 하나)에 정해진 만큼 붙습니다.
+  CPU 잡에서 메모리가 더 필요하면 CPU를 더 요청하세요.
+- GPU 잡의 `--cpus-per-task`, `--cpus-per-gpu`, `--exclusive`는 무시되고, 화면에 알림이 나옵니다.
 
 ## 실행 중 문제
 
 ### 코드나 컨테이너에서 GPU가 안 보여요 (`torch.cuda.is_available()`가 `False`)
 
-- GPU 잡으로 냈는지 확인하세요(`--account=gpu`, `--gpus-per-node`). GPU를 요청하지 않으면 0개입니다.
+- GPU를 요청했는지 확인하세요(`--gres=gpu:h100:4`). GPU를 요청하지 않으면 0개입니다.
 - 잡 안에서 `echo $CUDA_VISIBLE_DEVICES`, `nvidia-smi`로 할당된 GPU를 확인하세요.
 - 로그인 노드에는 GPU가 없습니다. 잡 안에서 확인하세요.
 - pip 휠의 CUDA 버전과 드라이버가 맞는지 확인하세요. 애매하면 CUDA가 들어 있는 컨테이너를 쓰세요. -> [컨테이너](containers.md)
@@ -102,12 +117,12 @@ GPU 파티션마다 받을 수 있는 GPU 수가 정해져 있습니다. 메시�
 
 - 실제 사용량 확인: 끝난 잡은 `sacct -j <JOBID> --format=JobID,MaxRSS,ReqMem,State`,
   실행 중인 잡은 `sstat -j <JOBID> --format=MaxRSS`.
-- 모자라면 `--mem`(노드당)이나 `--mem-per-cpu`로 더 요청하세요.
+- 모자라면 CPU를 더 요청하세요(CPU 잡). 메모리는 CPU 수에 맞춰 붙습니다. GPU 잡은 GPU 수에 맞춰 붙습니다.
 - CPU 노드에서 잡의 `/tmp`에 쓴 파일도 잡의 메모리로 셉니다. 큰 임시 파일은 `/data`에 두세요. -> [스토리지](storage.md)
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요 (REQUEUE)
 
-같은 노드의 우선순위 단계가 더 높은 파티션 잡에 **선점**됐습니다.
+단계가 더 높은 QoS의 잡에 **선점**됐습니다(예: `low` 잡이 `high` 잡에, `long` 잡이 `short` 잡에).
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED 이면 선점 (-D: 다시 큐에 들어가기 전 기록까지)
@@ -115,7 +130,7 @@ sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED 
 
 - <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡에 곧바로 `--signal`로 정한 신호가 옵니다. 정하지 않았으면 모든 프로세스에 **SIGTERM**이 옵니다.<!-- END GENERATED: slurm:preempt_signal:now -->
   `trap`으로 받아 체크포인트를 남기세요. -> [선점](../reference/slurm.md#preemption), [체크포인트와 재시작](job-recipes.md#checkpoint)
-- 밀리면 안 되는 잡은 우선순위 단계가 높은 파티션에 내세요. -> [파티션](../reference/slurm.md#partitions)
+- 밀리면 안 되는 GPU 잡은 `--qos=high`로 내세요(한 사람에 하나). CPU 잡은 `--time`이 짧을수록 높은 단계입니다. -> [QoS](../reference/slurm.md#qos)
 
 ### 잡이 갑자기 취소됐어요
 
@@ -154,8 +169,8 @@ export RAY_TMPDIR=/tmp/ray-$SLURM_JOB_ID      # ray.init(), ray start 가 이 �
 
 ### 파티션은 어떻게 고르나요?
 
-CPU 잡은 실행 시간에 맞는 파티션을, GPU 잡은 받을 GPU 수에 맞는 파티션을 고르세요. 파티션마다 최대 실행 시간과
-우선순위 단계, 밀려날 수 있는지가 다릅니다. -> [파티션](../reference/slurm.md#partitions)
+고르지 않아도 됩니다. CPU 잡은 `cpu`로, GPU 잡은 GPU 종류와 수에 맞는 파티션으로 갑니다. QoS도 CPU 잡은 `--time`으로,
+GPU 잡은 기본 `low`로 정해집니다. -> [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos)
 
 ### 내가 자원을 얼마나 썼는지 보고 싶어요
 

@@ -1,11 +1,11 @@
 # 잡 레시피
 
-복사해서 바로 쓰는 `sbatch` 스크립트 모음입니다. 파티션과 자리표시자만 본인 값으로 바꾸면 됩니다.
+복사해서 바로 쓰는 `sbatch` 스크립트 모음입니다. 자리표시자만 본인 값으로 바꾸면 됩니다.
 
 !!! warning "공통 원칙"
     - 모든 잡은 [잡 제출 규칙](../policy/rules.md#jobs)을 따라야 합니다. 모든 계산은 `sbatch`로 냅니다.
-    - GPU 잡은 `--partition`, `--account=gpu`, 그 파티션이 받는 GPU 수를 함께 적습니다. -> [GPU 잡](../start/first-job.md#gpu)
-    - CPU 잡은 필요한 CPU 수를 직접 적습니다.
+    - GPU 잡은 GPU 종류와 수(`--gres=gpu:h100:4`)만 적습니다. 파티션, QoS, 계정은 클러스터가 정합니다. -> [GPU 잡](../start/first-job.md#gpu)
+    - CPU 잡은 필요한 CPU 수와 `--time`을 적습니다. 메모리는 CPU 수에 맞춰 붙습니다.
 
 | 확인할 값 | 명령 |
 |---|---|
@@ -20,8 +20,7 @@
 ```bash
 #!/bin/bash
 #SBATCH --job-name=preprocess
-#SBATCH --cpus-per-task=16          # 필요한 만큼
-#SBATCH --mem=64G                   # 생략하면 CPU 수에 맞춰 붙습니다
+#SBATCH --cpus-per-task=16          # 필요한 만큼. 메모리는 CPU 수에 맞춰 붙습니다
 #SBATCH --time=12:00:00             # 필요한 만큼만. 짧을수록 빨리 시작됩니다
 #SBATCH --output=logs/%x-%j.out
 
@@ -34,8 +33,8 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 mkdir -p logs && sbatch preprocess.sh
 ```
 
-- 하루 안에 끝나는 잡은 최대 실행 시간이 짧은 파티션에, 오래 걸리는 잡은 긴 파티션에 내세요. 파티션마다 우선순위 단계가
-  다릅니다. -> [파티션](../reference/slurm.md#partitions)
+- `--time`으로 QoS가 정해집니다. 하루 이하면 `short`, 7일 이하면 `medium`, 그보다 길면 `long`이고, 짧을수록 먼저
+  시작합니다. `medium`과 `long` 잡은 더 짧은 잡에 밀려날 수 있으니 체크포인트를 남기세요. -> [QoS](../reference/slurm.md#qos)
 - 여러 노드에 걸친 MPI 잡은 `--nodes`와 `--ntasks-per-node`를 적고 `srun`으로 실행합니다. -> [MPI 잡](#mpi)
 
 ## 한 노드의 GPU 여러 장 (DDP) { #ddp }
@@ -45,9 +44,7 @@ mkdir -p logs && sbatch preprocess.sh
 ```bash
 #!/bin/bash
 #SBATCH --job-name=ddp
-#SBATCH --partition=gpu-4farm
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4           # 이 파티션이 받는 수
+#SBATCH --gres=gpu:h100:4
 #SBATCH --nodes=1
 #SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%x-%j.out
@@ -59,9 +56,8 @@ nvidia-smi
 torchrun --standalone --nproc_per_node="$SLURM_GPUS_ON_NODE" train_ddp.py
 ```
 
-- CPU와 메모리는 GPU 수에 맞춰 기본으로 붙습니다. 데이터로더 워커가 더 필요하면 `--cpus-per-task`로 늘리세요(GPU 하나에
-  최대 <!-- BEGIN GENERATED: policy:max_cpus_per_gpu -->26<!-- END GENERATED: policy:max_cpus_per_gpu -->개).
-- 노드 8장을 모두 쓰는 학습은 8장을 받는 파티션에 냅니다. -> [GPU 잡](../start/first-job.md#gpu)
+- CPU와 메모리는 GPU 수에 맞춰 정해진 만큼 붙습니다. 데이터로더 워커 수는 `$SLURM_CPUS_ON_NODE`를 GPU 수로 나눠 정하세요.
+- 노드 8장을 모두 쓰는 학습은 `--gres=gpu:h100:8`로 냅니다. -> [GPU 잡](../start/first-job.md#gpu)
 
 ## MPI 잡 { #mpi }
 
@@ -141,9 +137,7 @@ sbatch --dependency=afterok:$TRAIN eval.sh
 ```bash
 #!/bin/bash
 #SBATCH --job-name=long-train
-#SBATCH --partition=gpu-4farm-bf
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4
+#SBATCH --gres=gpu:h100:4
 #SBATCH --time=1-00:00:00
 #SBATCH --requeue                   # 선점되거나 노드 장애 시 다시 큐로
 #SBATCH --open-mode=append          # 재시작해도 로그를 이어 씀
@@ -173,7 +167,7 @@ wait "$PID"
 
 - 일정 스텝마다 `$CKPT_DIR`에 저장합니다. 임시 파일에 쓴 뒤 이름을 바꾸면 저장 도중 끊겨도 마지막 체크포인트가 깨지지 않습니다.
 - 시작할 때 `$CKPT_DIR`에 체크포인트가 있으면 불러와서 이어갑니다.
-- `SIGUSR1`이나 `SIGTERM`을 받으면 즉시 체크포인트를 저장하고 종료합니다. 선점되면 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->120<!-- END GENERATED: slurm:sigkill_after_seconds -->초 안에
+- `SIGUSR1`이나 `SIGTERM`을 받으면 즉시 체크포인트를 저장하고 종료합니다. 선점되면 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->240<!-- END GENERATED: slurm:sigkill_after_seconds -->초 안에
   저장이 끝나야 합니다.
 - 막 시작한 잡도 선점될 수 있으니 첫 체크포인트는 일찍 저장하세요.
 
@@ -188,9 +182,7 @@ Docker/NGC 이미지를 Slurm 잡에서 바로 실행합니다. 자세한 내용
 ```bash
 #!/bin/bash
 #SBATCH --job-name=ctr-train
-#SBATCH --partition=gpu-4farm
-#SBATCH --account=gpu
-#SBATCH --gpus-per-node=4
+#SBATCH --gres=gpu:h100:4
 #SBATCH --time=1-00:00:00
 #SBATCH --output=logs/%x-%j.out
 
@@ -278,12 +270,10 @@ python train.py
 | 옵션 | 의미 | 권장 |
 |---|---|---|
 | `--job-name=` | 잡 이름 | 알아보기 쉬운 이름 |
-| `--partition=` | 파티션 | CPU 잡은 생략하면 기본 파티션. GPU 잡은 **꼭 명시** |
-| `--account=gpu` | 계정 | GPU 잡은 **꼭 명시** |
-| `--gpus-per-node=N` | 노드당 GPU 수 | 그 파티션이 받는 수 |
-| `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만 |
-| `--cpus-per-task=` | 태스크당 CPU | 필요한 만큼 |
-| `--mem=` | 노드당 메모리 | 생략하면 CPU 수에 맞춰 붙습니다 |
+| `--gres=gpu:TYPE:N` | 노드당 GPU 종류와 수 | 파티션이 받는 수 (파티션은 이것으로 정해짐) |
+| `--qos=high` | 밀려나지 않는 GPU 잡 | 꼭 필요할 때만 (한 사람에 하나) |
+| `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만 (CPU 잡은 이것으로 QoS가 정해짐) |
+| `--cpus-per-task=` | 태스크당 CPU | CPU 잡만, 필요한 만큼 (메모리는 CPU 수에 맞춰 붙음) |
 | `--output=` / `--error=` | 로그 파일 | `logs/%x-%j.out` 패턴 |
 | `--array=A-B%C` | 배열 잡(동시 C개) | 스윕에 유용 |
 | `--dependency=` | 잡 의존성 | 파이프라인에 유용 |
