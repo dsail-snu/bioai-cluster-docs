@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-The user guide of `bioai-cluster`, the BioAI cluster of Seoul National University. Its pages are in Korean.
+The user guide of `bioai-cluster`, the BioAI cluster. Its pages are in Korean.
 
 ## What is here
 
@@ -22,9 +22,9 @@ The user guide of `bioai-cluster`, the BioAI cluster of Seoul National Universit
 
 ## Preview
 
+In a clone of this repository:
+
 ```bash
-git clone https://github.com/dsail-snu/bioai-cluster-docs.git
-cd bioai-cluster-docs
 uv sync
 uv run zensical serve
 ```
@@ -47,4 +47,4 @@ uv run scripts/docs/site_facts.py --public <path to bioai-cluster-docs>/data/sit
 
 ## Publishing
 
-A push to `main` runs every check and then publishes the site with GitHub Pages. [A cluster's user docs site](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) explains how the site is put together.
+A push to `main` runs every check and then publishes the site with GitHub Pages. [A cluster's user docs site](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) explains how the site is put together. This README is written by the docs-site hook from the site's own settings.

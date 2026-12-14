@@ -1056,22 +1056,6 @@
       "title_en": "Shared storage I/O hogging",
       "values": {
         "io_cancel_spared_share": 0.08,
-        "io_kept_editor_dirs": [
-          "~/.vscode-server",
-          "~/.vscode-server-insiders"
-        ],
-        "io_kept_processes": [
-          "(sd-pam)",
-          "code-*",
-          "login",
-          "mosh-server",
-          "screen",
-          "sshd",
-          "sshd-session",
-          "systemd",
-          "tmux: client",
-          "tmux: server"
-        ],
         "io_mounts": [],
         "io_over_minutes": 15,
         "io_slow_minutes": 5,
@@ -1147,28 +1131,7 @@
         "tunnel_programs": [
           "cloudflared",
           "ngrok",
-          "frpc",
-          "frps",
-          "bore",
-          "lt",
-          "localtunnel",
-          "chisel",
-          "zrok",
-          "rathole",
-          "gost",
-          "inlets",
-          "pagekite.py",
-          "tunnelto",
-          "tmole",
-          "loophole",
-          "playit",
-          "wstunnel",
-          "devtunnel",
-          "code tunnel",
-          "code-tunnel",
-          "tailscale funnel",
-          "zerotier-one",
-          "wireguard-go"
+          "code tunnel"
         ],
         "tunnel_programs_allowed": [
           "tailscaled"

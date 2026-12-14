@@ -108,7 +108,7 @@ htop                    # CPU, 메모리
 - **GPU 사용률이 낮게 머물면** 데이터 로딩 병목일 수 있습니다. 데이터로더 워커 수를 늘리고, 데이터를 잡의 `/tmp`에 풀어
   두고, 묶음 포맷을 쓰세요. -> [스토리지](storage.md#io)
 - **GPU 메모리가 거의 차지 않으면** 배치 크기를 키워 자원을 효율적으로 쓰세요.
-- GPU를 쓰지 않는 잡은 취소됩니다. -> [GPU 유휴 잡](../policy/rules.md#gpu-idle)
+- <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->은 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 웹 대시보드
 

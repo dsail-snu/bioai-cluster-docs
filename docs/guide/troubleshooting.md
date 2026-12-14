@@ -119,7 +119,7 @@ sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED 
 
 ### 잡이 갑자기 취소됐어요
 
-- GPU를 받아 두고 쓰지 않았다면 [GPU 유휴 잡](../policy/rules.md#gpu-idle) 규칙으로 취소된 것입니다. `usage gpu <JOBID>`로 그 잡의
+- [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle) 규칙으로 취소됐을 수 있습니다. `usage gpu <JOBID>`로 그 잡의
   GPU 사용률을 볼 수 있습니다.
 - 실행 시간 한도(`--time`)에 도달하면 `TIMEOUT`으로 끝납니다. `sacct -j <JOBID>`의 `State`를 확인하세요.
 

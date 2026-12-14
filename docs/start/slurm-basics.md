@@ -126,7 +126,7 @@ sacct --starttime=today      # 오늘 내 잡들
 2. **GPU 잡은 `--partition`, `--account=gpu`, 정해진 GPU 수를 함께 적습니다.** -> [GPU 잡](first-job.md#gpu)
 3. **`--time`을 현실적으로 적으세요.** 짧을수록 빈틈(backfill)에 먼저 들어갑니다.
 4. **밀려날 수 있는 파티션에서는 체크포인트를 남기세요.** -> [체크포인트와 재시작](../guide/job-recipes.md#checkpoint)
-5. **GPU를 받았으면 바로 쓰세요.** 쓰지 않는 GPU는 취소됩니다. -> [GPU 유휴 잡](../policy/rules.md#gpu-idle)
+5. **GPU를 받았으면 바로 쓰세요.** <!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->은 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 다음 단계
 

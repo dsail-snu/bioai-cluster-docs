@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-서울대학교 BioAI 클러스터 `bioai-cluster`의 사용 가이드입니다. 모든 페이지는 한국어로 씁니다.
+BioAI 클러스터 `bioai-cluster`의 사용 가이드입니다. 모든 페이지는 한국어로 씁니다.
 
 ## 저장소 내용
 
@@ -22,9 +22,9 @@
 
 ## 미리 보기
 
+이 저장소를 받은 곳에서:
+
 ```bash
-git clone https://github.com/dsail-snu/bioai-cluster-docs.git
-cd bioai-cluster-docs
 uv sync
 uv run zensical serve
 ```
@@ -47,4 +47,4 @@ uv run scripts/docs/site_facts.py --public <path to bioai-cluster-docs>/data/sit
 
 ## 게시
 
-`main`에 push하면 모든 검사를 거쳐 GitHub Pages로 게시됩니다. 사이트의 구성은 [사용자 문서 사이트](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md)에 설명되어 있습니다.
+`main`에 push하면 모든 검사를 거쳐 GitHub Pages로 게시됩니다. 사이트의 구성은 [사용자 문서 사이트](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md)에 설명되어 있습니다. 이 README는 docs-site 훅이 사이트의 설정에서 만듭니다.

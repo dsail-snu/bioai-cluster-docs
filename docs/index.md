@@ -1,6 +1,6 @@
 # BioAI 클러스터 사용 가이드
 
-BioAI 클러스터를 처음 쓰는 사람도 따라 할 수 있도록 만든 사용 가이드입니다. 이 클러스터에서는 여러 사람이 CPU 노드와
+<!-- BEGIN GENERATED: name:title_ko -->BioAI 클러스터<!-- END GENERATED: name:title_ko -->를 처음 쓰는 사람도 따라 할 수 있도록 만든 사용 가이드입니다. 이 클러스터에서는 여러 사람이 CPU 노드와
 GPU 노드를 나눠 씁니다. 자원은 [Slurm](https://slurm.schedmd.com/)이 나눠 줍니다.
 핵심은 이것입니다. 컴퓨팅 노드에 직접 접속해서 계산을 돌리지 않습니다. **Slurm에 잡을 제출하면, Slurm이 빈 자원을 찾아
 할당하고 실행해 줍니다.**
