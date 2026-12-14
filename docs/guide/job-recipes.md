@@ -72,7 +72,7 @@ Open MPI 같은 MPI 프로그램은 잡 안에서 `srun`으로 실행합니다. 
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x-%j.out
 
-module load gnu12 openmpi4          # 빌드할 때 쓴 것과 같은 모듈
+module load gnu12/12.2.0 openmpi4/4.1.5   # 빌드할 때 쓴 것과 같은 모듈
 srun --mpi=pmix ./my_mpi_program
 ```
 
@@ -99,6 +99,8 @@ python process.py "$SAMPLE"
 
 !!! tip
     `%20`처럼 **동시 실행 수를 제한**해 주세요. 그래야 다른 사람이 쓸 자원이 남습니다.
+    배열 번호는 0부터 1000까지 쓸 수 있습니다(`scontrol show config | grep MaxArraySize`의 값보다 하나 작은 수까지).
+    `%`로 묶여 기다리는 태스크는 대기 사유가 `JobArrayTaskLimit`으로 보입니다.
     배열 잡은 태스크 하나하나가 제출 잡 수에 들어갑니다. 내 한도는 `usage submit`으로 봅니다.
 
 ## 잡 의존성 { #dependency }
@@ -170,6 +172,9 @@ wait "$PID"
 - `SIGUSR1`이나 `SIGTERM`을 받으면 즉시 체크포인트를 저장하고 종료합니다. 선점되면 <!-- BEGIN GENERATED: slurm:sigkill_after_seconds -->240<!-- END GENERATED: slurm:sigkill_after_seconds -->초 안에
   저장이 끝나야 합니다.
 - 막 시작한 잡도 선점될 수 있으니 첫 체크포인트는 일찍 저장하세요.
+- 다시 큐에 들어간 잡은 **같은 스크립트를 처음부터** 다시 실행합니다. 두 번 실행돼도 결과가 같도록 짜 주세요. 이미 끝난
+  단계는 건너뛰고, 결과 파일을 덮어쓰거나 같은 결과를 두 번 쌓지 않게 합니다(예: 출력 파일이 있으면 그 단계를 건너뛰기).
+- 정상적으로 끝난 것을 확인하기 전에는 중간 결과와 체크포인트를 지우지 마세요.
 
 !!! note
     `trap`이 동작하려면 학습 프로세스를 `&`로 띄우고 `wait`해야 합니다. 그래야 배치 셸이 신호를 받아 처리할 수 있습니다.

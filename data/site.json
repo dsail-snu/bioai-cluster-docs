@@ -866,9 +866,12 @@
   },
   "partitions": [
     {
+      "cpus": 112,
       "default": true,
+      "gpu_types": [],
       "gpus": 0,
       "max_time_seconds": 2592000,
+      "memory_mb": 515072,
       "name": "cpu",
       "nodes": 20,
       "preemptible": null,
@@ -880,9 +883,14 @@
       "tier": 1
     },
     {
+      "cpus": 224,
       "default": false,
+      "gpu_types": [
+        "h100"
+      ],
       "gpus": 8,
       "max_time_seconds": 86400,
+      "memory_mb": 2063360,
       "name": "h100x8",
       "nodes": 2,
       "preemptible": null,
@@ -893,9 +901,14 @@
       "tier": 1
     },
     {
+      "cpus": 224,
       "default": false,
+      "gpu_types": [
+        "h100"
+      ],
       "gpus": 8,
       "max_time_seconds": 86400,
+      "memory_mb": 2063360,
       "name": "h100x4",
       "nodes": 5,
       "preemptible": null,
@@ -906,9 +919,14 @@
       "tier": 1
     },
     {
+      "cpus": 224,
       "default": false,
+      "gpu_types": [
+        "h200"
+      ],
       "gpus": 8,
       "max_time_seconds": 86400,
+      "memory_mb": 2063360,
       "name": "h200",
       "nodes": 1,
       "preemptible": null,

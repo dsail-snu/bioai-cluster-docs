@@ -104,6 +104,18 @@ GPU를 쓰는 것처럼 보이게 하는 인위적인 연산이나 주기적 부
 <!-- END GENERATED: rule:ssh-rate -->
 내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage login-node`<!-- END GENERATED: rule:ssh-rate:check -->로 봅니다.
 
+### 학교 보안 장비의 차단 { #campus-ssh-limit }
+
+클러스터와 별도로, 학교의 보안 장비도 밖에서 들어오는 SSH 접속을 셉니다. **밖의 한 주소에서 1분에 새 SSH 접속이 60번 넘게**
+들어오면 장비가 그 주소를 자동으로 차단합니다. 그 주소를 쓰는 모든 사람이 함께 막히고, 해제는 클러스터 관리자가 바로 할 수
+없습니다. 1분에 30번 아래로 지켜 주세요.
+
+- 차단 기준은 보낸 데이터의 양이 아니라 **새 접속의 수**입니다. 파일마다 `scp`를 따로 실행하면 파일 수만큼 접속이 생깁니다.
+- 여러 파일은 한 번의 `scp`나 `rsync`로 보내거나, `tar`로 묶어서 보내세요. 같은 서버에 자주 접속하면 `ControlMaster`로 연결을
+  다시 쓰세요. -> [데이터 옮기기](../guide/storage.md#transfer)
+- 자동화 스크립트와 AI 에이전트도 같습니다. 실패한 접속을 짧은 간격으로 끝없이 다시 시도하지 말고, 간격을 점점 늘리고 횟수에
+  상한을 두세요. AI 에이전트가 지킬 규칙은 [AI 에이전트 규칙](ai-agents.md)에 있습니다.
+
 ### <!-- BEGIN GENERATED: rule:outbound-connections:title -->외부 새 접속 빈도<!-- END GENERATED: rule:outbound-connections:title --> { #outbound-connections }
 
 클러스터에서 밖의 서버로 새 접속을 짧은 시간에 여러 번 열지 마세요. 여러 명령은 한 접속에서 실행하고, 같은 서버에 자주 접속해야 하면 연결을 다시 쓰세요(SSH는 `ControlMaster`).
@@ -215,6 +227,9 @@ GPU를 먼저 쓰려고 미리 잡아 두기, GPU를 놀리거나 예약만 해 
 - [ ] `low`로 실행되는 긴 잡이라면 선점에 대비해 체크포인트를 남기나요?
 - [ ] 잡이 받은 GPU를 실제로 쓰나요? GPU를 잡아 두기만 하는 잡은 금지입니다.
 - [ ] `/home`과 `/data`의 내 사용량이 한도 안인가요? (`usage storage`)
+- [ ] 입력 파일이 컴퓨팅 노드에서 보이는 `/home`이나 `/data`에 있나요? 내 PC나 로그인 노드의 `/tmp`는 잡에서 보이지 않습니다.
+- [ ] `--output`에 적은 디렉터리(예: `logs/`)를 미리 만들었나요? 없으면 잡이 로그를 남기지 못하고 바로 실패합니다.
+- [ ] 잡이 끝난 뒤 `seff <JOBID>`로 CPU와 메모리를 얼마나 썼는지 보고, 다음 잡의 요청을 맞추나요?
 - [ ] AI 에이전트가 제출한다면 그 에이전트에 [AI 에이전트 규칙](ai-agents.md)을 넣었나요?
 
 실제 명령 예시는 [잡 레시피](../guide/job-recipes.md)를 보세요.

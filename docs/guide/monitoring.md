@@ -85,7 +85,26 @@ scontrol show node <노드 이름>       # 특정 노드의 할당, 여유 자�
 squeue                  # 전체
 squeue --me             # 내 잡
 squeue --me --start     # 대기 중인 잡의 예상 시작 시각 (추정)
+squeue -j <JOBID> -o '%.18i %.10P %.20j %.2t %.10M %.6D %R'   # 한 잡의 상태와 대기 사유
+scontrol show job <JOBID>                                    # 요청한 자원, 받은 노드, 대기 사유 전체
+sinfo -R                # 중단 노드와 그 이유
+scancel <JOBID>         # 잡 취소
 ```
+
+| 상태 | 뜻 |
+|---|---|
+| `PD` | 대기 중. 이유는 `NODELIST(REASON)` 열에 나옵니다 |
+| `R` | 실행 중 |
+| `CG` | 끝나는 중 |
+| `CD` | 정상 종료 |
+| `F` | 0이 아닌 종료 코드로 실패 |
+| `CA` | 취소됨 |
+| `TO` | `--time`을 넘겨 끝남 |
+| `OOM` | 받은 메모리를 넘겨 끝남 |
+| `PR` | 선점됨. 배치 잡은 다시 큐로 돌아갑니다 |
+
+대기 중인 잡을 취소하고 같은 잡을 다시 내지 마세요. 순서가 뒤로 밀릴 뿐 빨라지지 않습니다. 대기 사유와 대처는
+[문제 해결](troubleshooting.md#pending)에 있습니다.
 
 ### 우선순위
 
@@ -104,6 +123,9 @@ sacct -S today -X --format=JobID,JobName,State,Elapsed
 ```
 
 - `MaxRSS`로 실제 메모리 사용량을 보고 다음 잡의 요청량을 조정하세요.
+- `seff <JOBID>`는 끝난 잡의 CPU 효율과 메모리 효율을 한 화면에 보여 줍니다. 받은 CPU를 대부분 놀렸다면 다음에는 CPU를 줄여 내세요.
+- 실행 중인 잡의 사용량은 `sstat -j <JOBID>.batch --format=JobID,AveCPU,AveRSS,MaxRSS`로 봅니다.
+- GPU를 얼마나 썼는지는 `usage gpu <JOBID>`로 봅니다. 로그인 노드에서 `nvidia-smi`로는 판단할 수 없습니다. 로그인 노드에는 GPU가 없습니다.
 - `State`, `ExitCode`로 실패 원인을 추적합니다. -> [문제 해결](troubleshooting.md)
 
 ## 내 잡이 실행 중인 노드 { #nodes }

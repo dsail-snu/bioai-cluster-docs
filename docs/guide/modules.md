@@ -121,6 +121,27 @@ uv run python run.py
 
 더 많은 예제는 [잡 레시피](job-recipes.md#environment)를 보세요.
 
+## 모듈을 쓸 때 지킬 것 { #practice }
+
+- **컴파일할 때와 실행할 때 같은 컴파일러와 MPI를 로드하세요.** `gnu12`와 `openmpi4`로 빌드한 프로그램은 잡에서도
+  같은 모듈로 실행합니다. 다르면 실행할 때 라이브러리를 찾지 못하거나 엉뚱하게 동작합니다.
+- 잡 스크립트에는 필요한 모듈을 **버전까지** 적어 로드하세요(`module load gnu12/12.2.0 openmpi4/4.1.5`). 나중에 기본 버전이
+  바뀌어도 같은 결과가 나옵니다.
+- `~/.bashrc` 같은 시작 파일에 모듈을 많이 넣어 두지 마세요. 모든 셸과 잡에 섞여 들어가 원인을 찾기 어려운 문제가 생깁니다.
+- 환경이 꼬였다면 `module purge` 뒤에 필요한 모듈만 다시 로드하세요. `module purge`는 로그인할 때 로드된 기본 모듈까지 빼므로,
+  기본 상태로 돌아가려면 `module restore`를 씁니다.
+
+### Conda와 함께 쓸 때 { #conda }
+
+클러스터에는 공용 Conda가 없습니다. 홈에 직접 설치한 Conda 환경을 모듈과 함께 쓰면 두 쪽이 `PATH`와 라이브러리 경로를 서로
+덮어써서 다른 `python`이나 MPI가 잡히기 쉽습니다.
+
+- 문제가 생기면 `conda deactivate`, `module purge` 순서로 둘 다 끈 뒤, 필요한 것만 하나씩 켜고 `which python`, `which mpirun`으로
+  확인하세요.
+- `~/.bashrc`의 `conda init` 블록이 로그인할 때마다 base 환경을 켜면 모듈과 섞입니다. `conda config --set auto_activate_base false`로
+  끄고, 필요할 때만 `conda activate`하세요.
+- 새로 Python 환경을 만든다면 [uv](#python-환경-uv)를 권장합니다.
+
 ## 직접 설치하는 소프트웨어
 
 - 여러 사람이 쓸 소프트웨어가 필요하면 [관리자에게 요청](../help.md)하세요. 설치되면 모두가 `module load`로 씁니다.

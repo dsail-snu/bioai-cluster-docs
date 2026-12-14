@@ -39,12 +39,17 @@
 | `AssocMaxJobsLimit` | 그 계정으로 동시에 실행할 수 있는 내 잡 수에 도달 | 내 다른 잡이 끝나면 시작됨. 한도는 `sacctmgr show assoc user=$USER format=Account,MaxJobs` |
 | `QOSMaxCpuPerUserLimit` 등 `QOSMax*PerUser` | 그 QoS로 한 사람이 동시에 쓸 수 있는 자원에 도달 | 내 잡이 끝나면 시작됨. `qos`로 한도와 사용량 확인 |
 | `QOSMax*PerJob`, `QOSMin*` | 잡 하나의 요청이 QoS의 한도를 넘거나 모자람 | 요청을 고치기 전에는 시작되지 않음. 취소하고 다시 제출 |
-| `ReqNodeNotAvail`, `Reserved` | 점검이나 예약으로 노드를 쓸 수 없음 | 점검이 끝날 때까지 기다리기 |
+| `ReqNodeNotAvail`, `Reserved for maintenance` | 점검 중이거나 점검 예약이 잡혀 있어 노드를 쓸 수 없음. 점검 시작 전에 끝나지 않을 `--time`의 잡도 기다립니다 | 점검이 끝나면 시작됨. `scontrol show res`로 점검 시각 확인 |
 | `Dependency` | 선행 잡(`--dependency`)을 기다리는 중 | 선행 잡 상태 확인 |
 | `DependencyNeverSatisfied` | 선행 잡이 조건을 만족하지 못하고 끝남 | 잡을 취소하고 다시 제출 |
 | `BeginTime` | `--begin`으로 정한 시각을 기다리는 중 | 정상. 그 시각에 시작됨 |
 | `JobHeldUser` | 본인이 잡을 보류함 (`scontrol hold`) | `scontrol release <JOBID>` |
 | `JobHeldAdmin` | 관리자가 잡을 보류함 | 관리자에게 문의 |
+| `JobArrayTaskLimit` | 배열 잡의 `%N`으로 정한 동시 실행 수에 도달 | 정상. 앞의 태스크가 끝나면 시작됨 |
+| `QOSNotAllowed` | 그 파티션이 받지 않는 QoS를 적음 | 취소하고 `--qos`를 빼고 다시 제출 |
+| `PartitionConfig` | 요청이 파티션의 설정과 맞지 않음 | `scontrol show job <JOBID>`로 요청을 확인하고 고쳐서 다시 제출 |
+
+대기 중이라고 같은 잡을 취소하고 다시 내거나 여러 번 내지 마세요. 순서가 뒤로 밀리고 제출 잡 수만 늘어납니다.
 
 진단:
 
