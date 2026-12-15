@@ -148,7 +148,7 @@ usage                         # 규칙별 내 현황
 
 - 모든 사람이 `cpu`와 `gpu` 두 계정을 갖습니다. 둘 중 하나가 없으면 관리자에게 알려 주세요. -> [도움 받기](../help.md)
 - 모듈과 CUDA 환경 -> [소프트웨어 모듈](../guide/modules.md)
-- 공유 공간(`/home`, `/data`)과 그 쓰임 -> [스토리지와 데이터](../guide/storage.md)
+- `/home`과 `/data`의 내 공간과 그 쓰임 -> [스토리지와 데이터](../guide/storage.md)
 
 ## 다음 단계
 
