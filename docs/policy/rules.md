@@ -6,7 +6,7 @@
 
 모든 사용자와 AI 에이전트가 지켜야 하는 클러스터 사용 규정입니다. 지금 유효한 규정은 이 페이지에 있고, 예외는 없습니다.
 <!-- BEGIN GENERATED: service:notify -->
-규정에 따른 자동 조치(잡 취소, 프로세스 종료, 파일 정리, 접속 차단)는 **알림 없이** 이루어집니다. DM이나 메일로 미리 알려 드리지 않으니, 이 규정 페이지가 안내입니다. 내 현황은 `usage`로 보실 수 있습니다.
+규정에 따른 자동 조치(잡 취소, 프로세스 종료, 파일 정리, 접속 차단)는 **알림 없이** 이루어집니다. 미리 알려 드리지 않으니, 이 규정 페이지가 안내입니다. 내 현황은 `usage`로 보실 수 있습니다.
 <!-- END GENERATED: service:notify -->
 
 `usage`는 같은 규칙을 터미널에서 영어 이름으로 보여 줍니다.
@@ -184,11 +184,26 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 - CPU는 한도를 넘으면 느려지고, 메모리 한도를 넘는 프로세스는 종료되며, 프로세스 수 한도를 넘으면 새 프로세스를 띄울 수 없습니다.
 
 <!-- BEGIN GENERATED: login:private_dirs -->
-
+**2026-12-14(월) 05:10부터** 로그인 노드의 `/tmp`, `/var/tmp`는 사용자마다 따로 있습니다. 서로의 파일은 보이지 않습니다.
 <!-- END GENERATED: login:private_dirs -->
 로그인 노드의 `/tmp`, `/var/tmp`에서 오래 손대지 않은 파일은 자동으로 지워지고, `/dev/shm`의 내 파일은 그 노드의 마지막 접속을 끊을 때 지워집니다. 남길 파일은 `/home`이나 `/data`에 두세요.
 
 내 사용량은 <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->로 봅니다.
+
+### <!-- BEGIN GENERATED: rule:login-leftovers:title -->로그인 노드 잔여 프로세스<!-- END GENERATED: rule:login-leftovers:title --> { #login-leftovers }
+
+<!-- BEGIN GENERATED: rule:login-leftovers -->
+로그인 노드에 남겨 둔 프로세스 가운데 쓰지 않는 것만 정리합니다. 이런 작업은 그대로 둡니다: 접속해서 쓰는 tmux나 screen 세션과 그 안의 모든 프로세스, 잡을 기다리는 `srun`이나 `salloc`, 로그인해 있는 동안의 에디터 서버, CPU를 쓰는 프로세스. CPU를 쓰지 않는다는 것은 그 프로세스와 하위 프로세스가 함께 코어 하나의 1% 미만을 계속 썼다는 뜻입니다.
+
+- 로그인 세션이 하나도 없고 tmux나 screen, 에디터 서버 밖에서 CPU를 쓰지 않은 채 **24시간** 지난 프로세스: 자동 종료
+- 에디터나 노트북 서버(VS Code, Cursor, JetBrains, Jupyter 등)로, 로그인 세션 없이 CPU를 쓰지 않은 채 **12시간** 지난 것과 그 하위 프로세스: 자동 종료
+- tmux나 screen 세션으로, **30일** 동안 한 번도 접속(attach)하지 않았고 그 안에서 CPU도 쓰지 않은 것: 자동 종료
+- tmux나 screen, 에디터 서버 밖에서 Ctrl-Z로 멈춘 채 **3일** 지난 프로세스: 자동 종료
+- 부모 프로세스가 **1시간** 넘게 회수하지 않은 좀비 프로세스(부모에게 SIGCHLD 신호를 보냅니다): 자동 정리
+- 로그인 기간이 끝난 계정의 모든 프로세스: 자동 종료
+
+종료는 알림 없이 이루어집니다. 무엇이 해당하는지는 `usage`로 확인할 수 있습니다.
+<!-- END GENERATED: rule:login-leftovers -->
 
 ## <!-- BEGIN GENERATED: rule:disk:title -->스토리지 한도<!-- END GENERATED: rule:disk:title --> { #disk }
 
@@ -208,6 +223,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 논문 마감이 2주 안에 있거나 졸업 요건을 채워야 하는 경우처럼 **공간이 급하고 피할 수 없이 필요할 때만** 한도를 잠시 늘려 드립니다.
 
 - `/data`만, 한도의 1.5배인 **60 TB**까지 늘릴 수 있습니다.
+- 기간은 **최대 60일**입니다.
 - 같은 때에 **최대 5명**, 연구실마다 **최대 1계정**까지입니다.
 
 필요하면 관리자에게 메일로 아래를 적어 신청해 주세요. 주소는 계정을 받을 때 함께 알려 드립니다. -> [도움 받기](../help.md)
@@ -215,7 +231,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 - 이름
 - 계정, 곧 로그인 아이디
 - 연구실
-- 기간
+- 기간, 최대 60일
 - 이유
 
 ## <!-- BEGIN GENERATED: rule:membership-end:title -->계정 종료<!-- END GENERATED: rule:membership-end:title --> { #leave }

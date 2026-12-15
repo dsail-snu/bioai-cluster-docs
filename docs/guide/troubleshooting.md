@@ -80,6 +80,14 @@ GPU 파티션마다 받을 수 있는 GPU 수가 정해져 있습니다. 메시�
 ### `Job violates accounting/QOS policy`
 
 대기 중인 잡과 실행 중인 잡을 합쳐 한 사람이 **200개**까지 제출해 둘 수 있습니다. 배열 잡은 작업 하나하나를 셉니다. 앞의 잡이 끝나거나 필요 없는 잡을 취소하면 다시 제출할 수 있습니다. 내 잡 수는 `squeue --me -h -r | wc -l`로 봅니다.
+
+### `Your membership ended on`
+
+계정 종료일이 지나 새 잡을 낼 수 없습니다. 실행 중인 잡은 계속 실행되고, 로그인은 메시지에 적힌 날까지 남아 있으니 그 전에 파일을 옮겨 주세요. 종료일이 잘못되었다면 관리자에게 알려 주세요.
+
+### `Your disk use on`
+
+메시지에 적힌 곳에서 용량이나 파일 수가 한도에 도달해, 공간을 비울 때까지 새 잡을 낼 수 없습니다. 그곳에는 쓰기도 실패합니다. `usage storage`로 어디에 얼마나 쓰는지와 정리 후보 폴더를 보고 공간을 비우면, 곧 다시 제출할 수 있습니다. 실행 중인 잡은 계속 실행됩니다.
 <!-- END GENERATED: submit:refusals -->
 
 ### `Requested node configuration is not available`

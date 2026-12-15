@@ -12,12 +12,14 @@
 | 공유 파일시스템 | IBM Storage Scale, 곧 GPFS. `/home`, `/data`, 공용 소프트웨어 | `df -h /home /data` |
 | 환경 모듈 | Lmod 9.5와 OpenHPC 소프트웨어 | `module --version` |
 
+<!-- BEGIN GENERATED: partitions:hardware -->
 | 파티션 | 노드 | 노드마다 CPU | 노드마다 메모리 | 노드마다 GPU |
 |---|---|---|---|---|
 | `cpu` | 20대 | 112개 | 503 GiB | - |
 | `h100x8` | 2대 | 224개 | 2,015 GiB | H100 8장 |
 | `h100x4` | 5대 | 224개 | 2,015 GiB | H100 8장 |
 | `h200` | 1대 | 224개 | 2,015 GiB | H200 8장 |
+<!-- END GENERATED: partitions:hardware -->
 
 - GPU 메모리는 H100 한 장에 80 GB, H200 한 장에 141 GB입니다. 잡 안에서 `nvidia-smi`로 확인할 수 있습니다.
 - `h100x4` 노드에도 GPU가 8장 있습니다. 노드마다 GPU 4장 잡 두 개가 함께 돕니다.
@@ -56,7 +58,7 @@ Slurm이 세는 CPU는 **하드웨어 스레드**입니다. 물리 코어 하나
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
 | `usage gpu` | 잡의 실제 GPU 사용: 사용률, SM 활동, 메모리, 전력 (실행 중이거나 끝난 잡) |
-| `usage storage` | 내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일 |
+| `usage storage` | 내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
@@ -103,7 +105,7 @@ Slurm이 세는 CPU는 **하드웨어 스레드**입니다. 물리 코어 하나
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 끔) |
 | `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 끔) |
-| `-W`, `--why` | why jobs wait: reason families, then Slurm's codes |
+| `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
 | `--group` | pending jobs above running ones (--no-group: job ID order) |
@@ -153,8 +155,8 @@ Slurm이 세는 CPU는 **하드웨어 스레드**입니다. 물리 코어 하나
 | 옵션 | 설명 |
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
-| `--top` `N` | rows per table of folders and scratch files (default 10) |
-| `--json` | one object, schema 1 (below): space, folders, sizes, scans, scratch |
+| `--top` `N` | rows per table of folders (default 10) |
+| `--json` | one object, schema 1 (below): space, folders, sizes, scans |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
 | `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |

@@ -1,44 +1,6 @@
 {
-  "bot": {
-    "command": "/bioai-cluster",
-    "subcommands": [
-      {
-        "help": "클러스터 계정 신청",
-        "name": "join"
-      },
-      {
-        "help": "계정 정리 신청 (졸업 등)",
-        "name": "leave"
-      },
-      {
-        "help": "로그인 실패로 차단된 IP 주소의 차단 해제 신청",
-        "name": "unban"
-      },
-      {
-        "help": "공동작업 폴더 신청 (관리: 홈 탭)",
-        "name": "project"
-      },
-      {
-        "help": "공유 데이터(데이터셋, 모델, 컨테이너 이미지) 신청",
-        "name": "data"
-      },
-      {
-        "help": "규칙별 내 현황 (로그인 노드의 `usage`와 같은 내용)",
-        "name": "usage"
-      },
-      {
-        "help": "명령 목록",
-        "name": "help"
-      }
-    ]
-  },
-  "chat": {
-    "admin_group": "",
-    "channels": {
-      "admin": "#infra-alerts-bioai",
-      "status": "#infra-status-bioai"
-    }
-  },
+  "bot": {},
+  "chat": {},
   "commands": {
     "qos": {
       "options": [
@@ -249,7 +211,7 @@
             "-W",
             "--why"
           ],
-          "help": "why jobs wait: reason families, then Slurm's codes",
+          "help": "why jobs wait: reason families, then Slurm's codes and its words for each",
           "metavar": ""
         },
         {
@@ -530,14 +492,14 @@
               "flags": [
                 "--top"
               ],
-              "help": "rows per table of folders and scratch files (default 10)",
+              "help": "rows per table of folders (default 10)",
               "metavar": "N"
             },
             {
               "flags": [
                 "--json"
               ],
-              "help": "one object, schema 1 (below): space, folders, sizes, scans, scratch",
+              "help": "one object, schema 1 (below): space, folders, sizes, scans",
               "metavar": ""
             },
             {
@@ -585,8 +547,8 @@
               "metavar": ""
             }
           ],
-          "summary": "your space and files against their limits, folders worth cleaning, scratch files due to go",
-          "summary_ko": "내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더, 정리 예정 /scratch 파일",
+          "summary": "your space and files against their limits, folders worth cleaning",
+          "summary_ko": "내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더",
           "usage": "usage storage [OPTIONS]"
         },
         {
@@ -845,12 +807,14 @@
       "name": "UV_CACHE_DIR"
     }
   ],
-  "events": {
-    "maintenance": "status"
-  },
+  "events": {},
   "login": {
     "cpus": 16,
     "memory_gib": 32,
+    "private_dirs": [
+      "/tmp",
+      "/var/tmp"
+    ],
     "tasks": 4096
   },
   "messages": {
@@ -941,7 +905,7 @@
     "scratch": null,
     "shared": null,
     "shared_data": null,
-    "software": null
+    "software": "/sw"
   },
   "policy": {
     "accounting_known": true,
@@ -973,12 +937,10 @@
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 200,
     "ports_closed": false,
-    "shared_grace_days": 3,
-    "shared_stale_days": 60,
     "stale_days": 60,
     "strict_gpu_type": false,
-    "submit_holds": false,
-    "submit_holds_disk": false,
+    "submit_holds": true,
+    "submit_holds_disk": true,
     "warn_fraction": 0.9
   },
   "qos": [
@@ -1098,17 +1060,22 @@
       "tier": 2
     }
   ],
-  "quota": {},
-  "report_titles": {
-    "disk": "스토리지 사용 현황",
-    "usage": "GPU 사용 현황",
-    "weekly": "주간 GPU 사용 현황"
+  "quota": {
+    "/data": {
+      "block_hard_bytes": 43980465111040,
+      "block_warn_bytes": 39582418599936,
+      "inode_hard": 0,
+      "inode_warn": 0
+    },
+    "/home": {
+      "block_hard_bytes": 3298534883328,
+      "block_warn_bytes": 2968681394176,
+      "inode_hard": 0,
+      "inode_warn": 0
+    }
   },
-  "reports": {
-    "disk": "*-*-* 09:00:00",
-    "usage": "hourly",
-    "weekly": "Mon *-*-* 09:00:00"
-  },
+  "report_titles": {},
+  "reports": {},
   "rules": [
     {
       "action": "cancel",
@@ -1134,7 +1101,7 @@
       "title_en": "Storage limit",
       "values": {
         "cluster_user_warn_fraction": 0.9,
-        "submit_holds_disk": false
+        "submit_holds_disk": true
       }
     },
     {
@@ -1287,6 +1254,33 @@
       }
     },
     {
+      "action": "end",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 600,
+      "alert": "LoginLeftoverProcess",
+      "anchor": "policy/rules/#login-leftovers",
+      "check": "usage",
+      "id": "login-leftovers",
+      "title": "로그인 노드 잔여 프로세스",
+      "title_en": "Leftover processes on login nodes",
+      "values": {
+        "login_leftovers_cpu_percent": 1,
+        "login_leftovers_former_mode": "enforce",
+        "login_leftovers_ide_hours": 12,
+        "login_leftovers_ide_mode": "enforce",
+        "login_leftovers_idle_hours": 24,
+        "login_leftovers_idle_mode": "enforce",
+        "login_leftovers_multiplexer_days": 30,
+        "login_leftovers_multiplexer_mode": "enforce",
+        "login_leftovers_stopped_hours": 72,
+        "login_leftovers_stopped_mode": "enforce",
+        "login_leftovers_zombie_minutes": 60,
+        "login_leftovers_zombie_mode": "enforce"
+      }
+    },
+    {
       "action": "refuse",
       "active": true,
       "admins_after_seconds": null,
@@ -1352,9 +1346,7 @@
       }
     }
   ],
-  "schedules": {
-    "scratch_purge": "*-*-* 03:30:00"
-  },
+  "schedules": {},
   "services": {
     "bot": false,
     "dashboard": true,
@@ -1382,7 +1374,12 @@
       },
       {
         "folder": "Storage",
-        "title": "NFS and disks",
+        "title": "Shared filesystems",
+        "uid": "shared-filesystems"
+      },
+      {
+        "folder": "Storage",
+        "title": "Disks",
         "uid": "storage-io"
       },
       {
@@ -1392,7 +1389,9 @@
       }
     ],
     "job_notices": false,
-    "notify": "none"
+    "notify": "none",
+    "shared_space": false,
+    "slack": false
   },
   "slurm": {
     "default_time_seconds": 43200,
@@ -1925,6 +1924,16 @@
       ],
       "use": "SSH 접속 빈도",
       "why": "The rule counts how often new SSH connections are opened, not whether one may log in."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "로그인 노드 (?:잔류|방치|남은) 프로세스",
+        "(?<!로그인 노드 )잔여 프로세스"
+      ],
+      "use": "로그인 노드 잔여 프로세스",
+      "why": "What people leave running on a login node and no longer use (a process after logout, an editor's server, an unattached tmux), which the rule ends; the title says where, as the compute node rules' do."
     },
     {
       "not": [],
