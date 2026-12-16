@@ -13,6 +13,14 @@
 | 파티션별 최대 실행 시간 | [파티션](../reference/slurm.md#partitions) |
 | 내 QoS와 한도 | `qos` |
 
+자주 쓰는 잡은 로그인 노드의 `/sw/examples`에도 파일로 있습니다(CPU 잡, 배열 잡, GPU 잡, DDP 학습, 컨테이너, 체크포인트). 내 폴더로 복사한 뒤 내 작업에 맞게 수정하세요.
+
+```bash
+mkdir -p ~/jobs/logs && cd ~/jobs
+cp /sw/examples/cpu.sbatch .
+sbatch cpu.sbatch
+```
+
 ## CPU 잡 { #cpu }
 
 CPU만 쓰는 가장 기본적인 잡입니다.

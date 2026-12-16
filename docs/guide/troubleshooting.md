@@ -10,7 +10,7 @@
 
 | 메시지 | 원인 | 대처 |
 |---|---|---|
-| `Permission denied` | 아이디나 비밀번호 오류, 또는 비밀번호를 여러 번 틀려 내 계정의 비밀번호 로그인이 잠시 차단됨 | 계속 시도하면 IP까지 차단되므로 중단. 아이디를 확인하고 30분 뒤 재시도. 등록한 SSH 키가 있으면 키로 접속 |
+| `Permission denied` | 아이디나 비밀번호 오류, 또는 비밀번호를 여러 번 틀려 내 계정의 비밀번호 로그인이 잠시 차단됨 | 계속 시도하면 IP까지 차단되므로 중단. 아이디를 확인하고 15분 뒤 재시도. 등록한 SSH 키가 있으면 키로 접속 |
 | `Connection refused`, `Connection timed out` | 주소나 포트 오류, 또는 접속 IP 차단 | 아래 순서로 확인 |
 
 1. 주소와 포트가 맞는지 확인합니다. -> [접속 정보](../start/connect.md#접속-정보)
@@ -216,6 +216,19 @@ sacct -j <JOBID> -X --format=JobID,State%30,ExitCode,Reason%30,AdminComment%40
 
 설치된 버전은 `module avail cuda`로 확인하세요. 원하는 버전이 없으면 CUDA가 포함된 [컨테이너](containers.md)를 쓰거나
 홈에 직접 설치하세요. -> [직접 설치하는 소프트웨어](modules.md#직접-설치하는-소프트웨어)
+
+### `/opt/ohpc/pub/anaconda3`를 찾을 수 없다고 나와요 { #anaconda }
+
+공용 conda는 Miniforge입니다. 내가 만든 conda 환경은 그대로 쓸 수 있고, 예전 경로를 직접 적은 곳만 바꾸면 됩니다.
+
+| 예전 경로를 쓰는 곳 | 바꾸는 방법 |
+|---|---|
+| 스크립트의 `source /opt/ohpc/pub/anaconda3/etc/profile.d/conda.sh` | `module load miniforge`로 변경 |
+| 스크립트의 `/opt/ohpc/pub/anaconda3/bin/conda` | `module load miniforge`를 넣고 `conda`로 변경 |
+| 예전 Anaconda의 Python으로 만든 venv | [uv](modules.md#python-환경-uv)로 다시 만들기 |
+| `~/.bashrc`의 `conda initialize` 블록 | 그대로 두어도 됨 |
+
+-> [Conda와 함께 쓸 때](modules.md#conda)
 
 ### Ray가 `/tmp/ray` 권한 오류로 시작하지 않아요
 

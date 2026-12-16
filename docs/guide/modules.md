@@ -84,7 +84,7 @@ uv run python train.py        # 활성화 없이 프로젝트 환경으로 실�
 | CUDA 코드 직접 컴파일(커스텀 커널 등) | `module load cuda/<버전>`으로 `nvcc` 버전 맞추기 |
 | 홈 용량 절약 | `uv cache prune`으로 쓰지 않는 캐시 정리 |
 | 다른 곳에서 환경 재현 | `pyproject.toml`과 `uv.lock`을 함께 복사한 뒤 `uv sync` 실행 |
-| conda 환경 사용 | `module load miniforge`로 공용 conda 사용. 새 프로젝트부터는 uv 권장 -> [Conda](#conda) |
+| conda 환경 사용 | 공용 conda(Miniforge) 사용. 새 프로젝트부터는 uv 권장 -> [Conda](#conda) |
 
 ## 배치 잡에서 환경 준비 { #batch }
 
@@ -121,13 +121,20 @@ uv run python run.py
 
 ### Conda와 함께 쓸 때 { #conda }
 
-conda와 mamba는 `miniforge` 모듈에 들어 있습니다. 기본 채널은 `conda-forge`와 `bioconda`입니다. 공용 `base` 환경에는 패키지를 설치할 수 없으니
-내 환경을 만들어 쓰세요. 잡 스크립트에서도 `conda activate` 전에 모듈을 로드하세요.
+공용 conda는 Miniforge(`miniforge` 모듈)입니다. 로그인할 때 함께 로드되므로 `conda`와 `mamba`를 바로 쓸 수 있습니다. 기본 채널은 `conda-forge`와
+`bioconda`입니다. 공용 `base` 환경에는 패키지를 설치할 수 없으니 내 환경을 만들어 쓰세요.
+
+```bash
+conda create -n myenv python=3.12
+conda activate myenv
+```
+
+잡 스크립트에서는 `conda activate` 앞에 `module load miniforge`를 넣으세요. `conda.sh`의 경로를 직접 적을 필요가 없습니다.
 
 ```bash
 module load miniforge
-conda create -n myenv python=3.12
 conda activate myenv
+python train.py
 ```
 
 conda 환경을 컴파일러나 MPI 모듈과 함께 쓰면 `PATH`와 라이브러리 경로가 충돌해 엉뚱한 `python`이나 MPI가 실행될 수 있습니다.
