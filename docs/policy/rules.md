@@ -174,6 +174,8 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**이�
 노트북이나 추론 서버에는 **SSH 포트 포워딩**으로 접속하세요. 혼자 쓰는 서버는 `127.0.0.1`로 여세요. 다른 주소로 열면 클러스터의 다른 사용자가 접속할 수 있습니다.
 <!-- END GENERATED: policy:ports -->
 
+Jupyter를 안전하게 여는 방법은 [Jupyter](../guide/job-recipes.md#jupyter)에 있습니다.
+
 ## <!-- BEGIN GENERATED: rule:login-limits:title -->로그인 노드 한도<!-- END GENERATED: rule:login-limits:title --> { #login }
 
 로그인 노드는 모두가 함께 쓰는 접속 지점입니다. 안정성을 위해 **사용자별 자원 한도**가 걸려 있습니다. <!-- BEGIN GENERATED: login:limits -->로그인 노드에서는 한 사람이 CPU 16개, 메모리 32 GiB, 프로세스 4,096개까지 쓸 수 있습니다.<!-- END GENERATED: login:limits -->

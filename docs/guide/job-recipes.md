@@ -197,6 +197,39 @@ srun --container-image=nvcr.io#nvidia/pytorch:<태그> \
      torchrun --standalone --nproc_per_node=4 train_ddp.py
 ```
 
+## Jupyter { #jupyter }
+
+Jupyter는 CPU 잡으로 띄우고, 내 PC에서 SSH 포트 포워딩으로 엽니다.
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=jupyter
+#SBATCH --cpus-per-task=8
+#SBATCH --time=8:00:00
+#SBATCH --output=logs/%x-%j.out
+
+set -euo pipefail
+umask 077                                  # 토큰이 적히는 파일은 나만 읽게
+PORT=$((20000 + SLURM_JOB_ID % 10000))     # 다른 사람과 겹치지 않게 잡마다 다른 포트
+echo "node=$(hostname -s) port=$PORT"
+jupyter lab --no-browser --ip=127.0.0.1 --port="$PORT" --ServerApp.port_retries=0
+```
+
+1. `mkdir -p logs && chmod 700 logs && sbatch jupyter.sh`로 제출합니다.
+2. 로그 파일에서 노드 이름, 포트, 토큰이 든 주소(`http://127.0.0.1:21234/lab?token=...` 같은 줄)를 확인합니다.
+3. **내 PC에서** 아래의 `21234` 두 곳을 2번에서 본 포트로 바꿔 실행한 채로 두고, 2번의 주소를 브라우저로 엽니다. `bioai`는 [접속하기](../start/connect.md#ssh-key)에서 정한 이름입니다.
+
+```bash
+ssh -N -J bioai -L 21234:127.0.0.1:21234 <아이디>@<노드 이름>
+```
+
+- **`--ip=127.0.0.1`을 바꾸지 마세요.** `0.0.0.0`으로 열면 클러스터의 다른 사용자도 그 포트에 접속할 수 있습니다.
+- **토큰이나 비밀번호를 끄지 마세요.** 같은 노드에서 잡을 돌리는 다른 사용자는 `127.0.0.1`로 연 포트에도 접속할 수 있어서,
+  토큰이 유일한 잠금입니다. 토큰이 든 주소를 다른 사람에게 보내지 마세요.
+- 다 쓰면 `scancel <JOBID>`로 끝내세요.
+- GPU가 필요한 계산은 노트북을 띄워 두지 말고 스크립트로 바꿔 `sbatch`로 내세요. 입력을 기다리며 GPU를 놀리는 잡은
+  [금지](../policy/rules.md#jobs)입니다. 노트북 그대로 실행하려면 잡 안에서 `jupyter nbconvert --to notebook --execute`를 씁니다.
+
 ## 실행 환경 준비 { #environment }
 
 배치 스크립트 안에서 환경을 준비하는 패턴입니다. 로그인 노드에서 활성화한 환경에 기대지 말고 **항상 스크립트 안에서** 준비하세요.
