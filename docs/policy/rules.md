@@ -232,7 +232,7 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 
 | 공간 | 계정당 용량 | 계정당 파일 수 |
 |---|---|---|
-| `/home` | <!-- BEGIN GENERATED: quota:/home:block_hard -->5 TiB<!-- END GENERATED: quota:/home:block_hard --> | <!-- BEGIN GENERATED: quota:/home:inode_hard -->1,500만 개<!-- END GENERATED: quota:/home:inode_hard --> |
+| `/home` | <!-- BEGIN GENERATED: quota:/home:block_hard -->5 TiB<!-- END GENERATED: quota:/home:block_hard --> | <!-- BEGIN GENERATED: quota:/home:inode_hard -->2,500만 개<!-- END GENERATED: quota:/home:inode_hard --> |
 | `/data` | <!-- BEGIN GENERATED: quota:/data:block_hard -->50 TiB<!-- END GENERATED: quota:/data:block_hard --> | <!-- BEGIN GENERATED: quota:/data:inode_hard -->1억 개<!-- END GENERATED: quota:/data:inode_hard --> |
 
 - `/home`과 `/data` 중 한 곳이라도 용량이나 파일 수 한도를 초과하면 **그 공간에 파일을 더 쓸 수 없고 새 Slurm 잡도 제출할 수 없습니다**. 실행 중인 잡은 계속 실행됩니다.

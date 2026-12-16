@@ -109,7 +109,7 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/data/<아이디>
 
 ## 용량과 파일 수 한도 { #quota }
 
-계정마다 `/home`은 <!-- BEGIN GENERATED: quota:/home:block_hard -->5 TiB<!-- END GENERATED: quota:/home:block_hard -->와 파일 <!-- BEGIN GENERATED: quota:/home:inode_hard -->1,500만 개<!-- END GENERATED: quota:/home:inode_hard -->, `/data`는 <!-- BEGIN GENERATED: quota:/data:block_hard -->50 TiB<!-- END GENERATED: quota:/data:block_hard -->와 파일 <!-- BEGIN GENERATED: quota:/data:inode_hard -->1억 개<!-- END GENERATED: quota:/data:inode_hard -->까지 쓸 수 있습니다. `/home`이나 `/data` 중 한 곳이라도 한도를 초과하면 그 공간에 더 저장할 수 없고
+계정마다 `/home`은 <!-- BEGIN GENERATED: quota:/home:block_hard -->5 TiB<!-- END GENERATED: quota:/home:block_hard -->와 파일 <!-- BEGIN GENERATED: quota:/home:inode_hard -->2,500만 개<!-- END GENERATED: quota:/home:inode_hard -->, `/data`는 <!-- BEGIN GENERATED: quota:/data:block_hard -->50 TiB<!-- END GENERATED: quota:/data:block_hard -->와 파일 <!-- BEGIN GENERATED: quota:/data:inode_hard -->1억 개<!-- END GENERATED: quota:/data:inode_hard -->까지 쓸 수 있습니다. `/home`이나 `/data` 중 한 곳이라도 한도를 초과하면 그 공간에 더 저장할 수 없고
 새 Slurm 잡도 제출할 수 없습니다. 실행 중인 잡은 계속 실행됩니다. 급할 때 예외를 신청하는 방법은 [한도 예외](../policy/rules.md#disk-exception)를 참고하세요.
 
 - 경로별 사용량은 `du` 대신 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 확인하세요.

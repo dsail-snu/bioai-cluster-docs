@@ -1074,8 +1074,8 @@
     "/home": {
       "block_hard_bytes": 5497558138880,
       "block_warn_bytes": 4947802324992,
-      "inode_hard": 15000000,
-      "inode_warn": 13500000
+      "inode_hard": 25000000,
+      "inode_warn": 22500000
     }
   },
   "report_titles": {},
