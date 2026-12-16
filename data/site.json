@@ -281,7 +281,7 @@
             "--interval",
             "--iterate"
           ],
-          "help": "redraw every SEC seconds (at least 2); while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer",
+          "help": "redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer",
           "metavar": "SEC"
         },
         {
@@ -547,8 +547,8 @@
               "metavar": ""
             }
           ],
-          "summary": "your space and files against their limits, folders worth cleaning",
-          "summary_ko": "내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더",
+          "summary": "your space and files against their limits",
+          "summary_ko": "내 사용량과 파일 수, 경고 수준과 한도",
           "usage": "usage storage [OPTIONS]"
         },
         {
@@ -941,6 +941,12 @@
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 200,
     "ports_closed": false,
+    "quota_exception": {
+      "days": 60,
+      "factor": 1.5,
+      "people": 5,
+      "per_team": 1
+    },
     "stale_days": 60,
     "strict_gpu_type": false,
     "submit_holds": true,
@@ -1068,12 +1074,14 @@
     "/data": {
       "block_hard_bytes": 54975581388800,
       "block_warn_bytes": 49478023249920,
+      "exception_bytes": 82463372083200,
       "inode_hard": 100000000,
       "inode_warn": 90000000
     },
     "/home": {
       "block_hard_bytes": 5497558138880,
       "block_warn_bytes": 4947802324992,
+      "exception_bytes": 8246337208320,
       "inode_hard": 25000000,
       "inode_warn": 22500000
     }
@@ -1097,7 +1105,7 @@
     },
     {
       "action": "hold",
-      "active": false,
+      "active": true,
       "anchor": "policy/rules/#disk",
       "check": "usage storage",
       "id": "disk",
@@ -1162,7 +1170,7 @@
       "action": "refuse",
       "active": true,
       "anchor": "policy/rules/#ssh-rate",
-      "check": "usage login-node",
+      "check": "usage",
       "id": "ssh-rate",
       "title": "SSH 접속 빈도",
       "title_en": "SSH session rate",
@@ -1354,7 +1362,9 @@
   "services": {
     "bot": false,
     "dashboard": true,
-    "dashboard_login": [],
+    "dashboard_login": [
+      "account"
+    ],
     "dashboards": [
       {
         "folder": "Nodes",
@@ -1392,6 +1402,7 @@
         "uid": "storage-person"
       }
     ],
+    "folders_weighed": false,
     "job_notices": false,
     "notify": "none",
     "shared_space": false,

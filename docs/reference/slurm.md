@@ -56,7 +56,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
-| `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더 |
+| `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
@@ -110,7 +110,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `-P`, `--partitions` | pool totals only |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |
-| `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw every SEC seconds (at least 2); while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
+| `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
 | `--json` | the model as JSON, for scripts (ignores $SQ_OPTIONS) |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |

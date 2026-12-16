@@ -142,7 +142,7 @@ Slurm 잡 밖에서 GPU를 쓰는 것은 **금지**입니다. 발견하는 즉�
 <!-- BEGIN GENERATED: rule:ssh-rate -->
 한 사람이 새 SSH 접속을 **10분에 100번** 넘게 열면 **10분 동안 새 접속이 차단**됩니다. 차단된 동안 계속 시도하면 차단 시간이 최대 60분까지 늘어납니다. 이미 열어 둔 접속은 끊기지 않습니다.
 <!-- END GENERATED: rule:ssh-rate -->
-내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage login-node`<!-- END GENERATED: rule:ssh-rate:check -->로 확인합니다.
+내 접속 수는 <!-- BEGIN GENERATED: rule:ssh-rate:check -->`usage`<!-- END GENERATED: rule:ssh-rate:check -->로 확인합니다.
 
 ### 학교 보안 장비의 차단 { #campus-ssh-limit }
 
@@ -246,16 +246,16 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 논문 마감이 2주 안으로 다가왔거나 졸업 요건을 채워야 하는 등 **급하게 공간이 꼭 필요한 경우에만** 한도를 일시적으로 늘려 드립니다.
 
 - **대상 공간**: `/data`
-- **예외 한도**: 기본 한도의 1.5배인 **75 TiB**
-- **기간**: **최대 60일**
-- **인원**: 동시 **최대 5명**, 연구실별 **최대 1계정**
+- **예외 한도**: 기본 한도의 <!-- BEGIN GENERATED: quota:exception:factor -->1.5<!-- END GENERATED: quota:exception:factor -->배인 **<!-- BEGIN GENERATED: quota:/data:exception -->75 TiB<!-- END GENERATED: quota:/data:exception -->**
+- **기간**: **최대 <!-- BEGIN GENERATED: quota:exception:days -->60<!-- END GENERATED: quota:exception:days -->일**
+- **인원**: 동시 **최대 <!-- BEGIN GENERATED: quota:exception:people -->5<!-- END GENERATED: quota:exception:people -->명**, 연구실별 **최대 <!-- BEGIN GENERATED: quota:exception:per_team -->1<!-- END GENERATED: quota:exception:per_team -->계정**
 
 먼저 `usage storage`로 사용량을 확인하고 필요 없는 파일을 정리해 주세요. 그래도 부족하면 아래 내용을 적어 관리자에게 메일로 신청해 주세요. -> [도움 받기](../help.md)
 
 - 이름
 - 계정(로그인 아이디)
 - 연구실
-- 기간(최대 60일)
+- 기간(최대 <!-- BEGIN GENERATED: quota:exception:days -->60<!-- END GENERATED: quota:exception:days -->일)
 - 이유
 - `usage storage`의 출력
 

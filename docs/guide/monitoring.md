@@ -47,7 +47,7 @@ QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
-| `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더 |
+| `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
@@ -157,7 +157,7 @@ htop                    # CPU, 메모리
 노드, GPU, 잡, 스토리지의 상태를 브라우저에서 그래프로 볼 수 있습니다.
 
 <!-- BEGIN GENERATED: service:dashboard -->
-대시보드 주소는 관리자에게 문의해 주세요.
+대시보드(Grafana)는 브라우저에서 클러스터 계정(아이디와 비밀번호)으로 로그인해 볼 수 있습니다. 대시보드 주소는 로그인 노드에 접속하면 나오는 배너의 `dashboard` 줄에 있습니다.
 <!-- END GENERATED: service:dashboard -->
 
 배너를 다시 보려면 로그인 노드에서 `cat /etc/motd.d/*`를 실행하세요. -> [로그인 배너](../start/connect.md#banner)
@@ -169,7 +169,7 @@ htop                    # CPU, 메모리
 - **Slurm > GPU allocation**: GPU별 현재 사용자와 잡(**Allocations now**), 잡별 GPU 사용률과 메모리, 사용자별, 팀별 할당. 내 잡이 실행 중인 노드와 GPU도 여기서 확인할 수 있습니다.
 - **Storage > Shared filesystems**: 공유 파일시스템(NFS, Storage Scale)의 잡별, 사용자별, 노드별 읽기와 쓰기, 파일 열기, 조회, 생성 횟수와 소요 시간. 파일시스템은 위쪽의 **Filesystem**에서 선택합니다.
 - **Storage > Disks**: 노드별 디스크의 사용자별 읽기와 쓰기(Slurm 잡 밖의 로그인), I/O 대기 시간.
-- **Storage > Storage by person**: 사용자 한 명의 파일시스템별 사용량과 파일 수(경고 수준과 한도), 정리 후보 폴더, 잡과 로그인의 I/O 추이. 값은 `usage storage`와 같습니다. 사용자는 위쪽의 **user**에서 선택합니다.
+- **Storage > Storage by person**: 사용자 한 명의 파일시스템별 사용량과 파일 수(경고 수준과 한도), 잡과 로그인의 I/O 추이. 값은 `usage storage`와 같습니다. 사용자는 위쪽의 **user**에서 선택합니다.
 <!-- END GENERATED: service:dashboards -->
 
 ## 더 읽기
