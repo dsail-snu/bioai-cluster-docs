@@ -777,9 +777,7 @@
     "gpu-usage": "usage gpu",
     "scratch-space": "usage storage"
   },
-  "dates": {
-    "maintenance": "2026-12-14"
-  },
+  "dates": {},
   "environment": [
     {
       "job": "",
@@ -2590,10 +2588,5 @@
       }
     ]
   },
-  "windows": {
-    "maintenance": {
-      "end": "2026-12-31T00:00",
-      "start": "2026-12-14T05:10"
-    }
-  }
+  "windows": {}
 }
