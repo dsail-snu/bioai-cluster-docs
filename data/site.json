@@ -88,7 +88,7 @@
         }
       ],
       "summary": "the QoS levels you can submit against",
-      "summary_ko": "잡 제출에 쓸 수 있는 내 QoS",
+      "summary_ko": "쓸 수 있는 QoS와 사용자당 한도",
       "usage": "qos [OPTIONS]"
     },
     "sq": {
@@ -474,7 +474,7 @@
             }
           ],
           "summary": "what a job's GPUs did: utilisation, SM activity, memory and power, running or finished",
-          "summary_ko": "잡의 실제 GPU 사용: 사용률, SM 활동, 메모리, 전력 (실행 중이거나 끝난 잡)",
+          "summary_ko": "실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력",
           "usage": "usage gpu [OPTIONS] [JOB]"
         },
         {
@@ -548,7 +548,7 @@
             }
           ],
           "summary": "your space and files against their limits, folders worth cleaning",
-          "summary_ko": "내 용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더",
+          "summary_ko": "내 사용량과 파일 수, 경고 수준과 한도, 정리 후보 폴더",
           "usage": "usage storage [OPTIONS]"
         },
         {
@@ -815,7 +815,11 @@
       "/tmp",
       "/var/tmp"
     ],
-    "tasks": 4096
+    "tasks": 4096,
+    "tmp": {
+      "files": 1000000,
+      "gib": 50
+    }
   },
   "messages": {
     "hold_disk": "Your disk use on",
@@ -1045,7 +1049,7 @@
       "by_time": null,
       "gpu_default": false,
       "max_cpus_per_person": null,
-      "max_wall_seconds": 86400,
+      "max_wall_seconds": 604800,
       "name": "steinegger",
       "own": true,
       "partitions": [
@@ -1064,14 +1068,14 @@
     "/data": {
       "block_hard_bytes": 43980465111040,
       "block_warn_bytes": 39582418599936,
-      "inode_hard": 0,
-      "inode_warn": 0
+      "inode_hard": 100000000,
+      "inode_warn": 90000000
     },
     "/home": {
       "block_hard_bytes": 3298534883328,
       "block_warn_bytes": 2968681394176,
-      "inode_hard": 0,
-      "inode_warn": 0
+      "inode_hard": 15000000,
+      "inode_warn": 13500000
     }
   },
   "report_titles": {},
@@ -1222,7 +1226,7 @@
           "about": "Slurm 잡 없이 사용 중인 GPU",
           "after_seconds": 900,
           "alert": "GpuBusyWithoutJob",
-          "person_only": "GPU 메모리만 잡고 있는 프로세스"
+          "person_only": "GPU 메모리만 점유한 프로세스"
         }
       ],
       "after_seconds": 900,
@@ -1286,7 +1290,7 @@
       "admins_after_seconds": null,
       "admins_alerts": [
         {
-          "about": "외부 새 접속을 거부한 노드",
+          "about": "외부 새 접속이 거부된 노드",
           "after_seconds": 0,
           "alert": "EgressConnectionsRejected",
           "person_only": null
@@ -2302,6 +2306,137 @@
       "title_not": [],
       "use": "표준 출력",
       "why": "Spaced, as 표준 오류."
+    },
+    {
+      "not": [
+        "(?:되어|보여|쓰여|잊혀|나뉘어|불리어|불리워|닫혀|놓여|담겨|묶여|짜여|잠겨)(?:지|진|질|집|져|졌)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "됩니다, 보입니다, 쓰입니다",
+      "why": "A double passive; one passive ending says it, or the active verb does."
+    },
+    {
+      "not": [
+        "(?:관리자|사용자|사람|서버|봇|시스템|스케줄러|클러스터|Slurm)에 의해"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "관리자가 취소한 잡 (행위자를 주어로)",
+      "why": "\"by the administrator\", translated word for word; the one who acts is the subject. (법에 의해, a ground, passes.)"
+    },
+    {
+      "not": [
+        "(?:함|됨|사용|이용|운영|관리|실행|제출|학습|계산|설정|접속|배포|처리)에 있어서?(?![가-힣])",
+        "(?:함|됨|사용|이용|운영|관리|실행|제출|학습|계산|설정|접속|배포|처리)에 있어서?는"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "잡을 제출할 때, 사용에서",
+      "why": "\"in doing\", translated word for word. After a place (메모리 위에 있어) it says where a thing is, and passes."
+    },
+    {
+      "not": [
+        "피할 수 없이"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "꼭 필요한 급한 경우에만",
+      "why": "\"unavoidably\", translated word for word."
+    },
+    {
+      "not": [
+        "같은 때에"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "동시에",
+      "why": "\"at the same time\", translated word for word."
+    },
+    {
+      "not": [
+        "(?<!화면)(?<!페이지) 가운데(?=[ ,.)\"']|$)(?! 정렬)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "둘 중, 잡 중",
+      "why": "One of several is 중, the shorter word and the one the texts use; 가운데 is the middle of a thing."
+    },
+    {
+      "not": [
+        "(?:가지고|갖고) 있",
+        "(?:갖|가집)(?:습)?니다"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "권한이 있습니다",
+      "why": "\"have\", translated word for word: what a person or a node has is there (있다)."
+    },
+    {
+      "not": [
+        "것이 가능(?:하|한|합|해|했)",
+        "것도 가능(?:하|한|합|해|했)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행할 수 있습니다",
+      "why": "\"it is possible to\", translated word for word."
+    },
+    {
+      "not": [
+        "(?:을|를) 필요로 (?:하|한|합|했)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "GPU가 필요합니다",
+      "why": "\"require\", translated word for word."
+    },
+    {
+      "not": [
+        "않으면 안 (?:되|된|됩|돼)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행해야 합니다",
+      "why": "A double negative for a duty."
+    },
+    {
+      "not": [
+        "에도 불구하고"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "한도가 남아도",
+      "why": "\"despite\", translated word for word; an ending (-어도, -지만) says it."
+    },
+    {
+      "not": [
+        "성공적으로"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "저장했습니다",
+      "why": "\"successfully\": a thing done is a thing that succeeded."
+    },
+    {
+      "not": [
+        "(?:진행|실행|대기|점검|검토|준비|작업|처리) 중에 있"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "점검 중입니다",
+      "why": "\"is in the process of\", translated word for word."
+    },
+    {
+      "not": [
+        "금번",
+        "익일",
+        "상기 (?:내용|사항|명령|링크|절차|표)"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "이번, 다음 날, 위 내용",
+      "why": "Office Chinese nobody says; the plain word is as short."
     }
   ],
   "threads": {
