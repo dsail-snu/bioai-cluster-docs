@@ -1066,14 +1066,14 @@
   ],
   "quota": {
     "/data": {
-      "block_hard_bytes": 43980465111040,
-      "block_warn_bytes": 39582418599936,
+      "block_hard_bytes": 54975581388800,
+      "block_warn_bytes": 49478023249920,
       "inode_hard": 100000000,
       "inode_warn": 90000000
     },
     "/home": {
-      "block_hard_bytes": 3298534883328,
-      "block_warn_bytes": 2968681394176,
+      "block_hard_bytes": 5497558138880,
+      "block_warn_bytes": 4947802324992,
       "inode_hard": 15000000,
       "inode_warn": 13500000
     }
@@ -1631,7 +1631,7 @@
       "scope": [],
       "title_not": [],
       "use": "공동작업 폴더",
-      "why": "The bot's name for a shared folder (/cluster project), written one way."
+      "why": "The bot's name for a shared folder (/<cluster> project), written one way."
     },
     {
       "not": [

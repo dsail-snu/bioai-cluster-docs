@@ -232,8 +232,8 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 
 | 공간 | 계정당 용량 | 계정당 파일 수 |
 |---|---|---|
-| `/home` | <!-- BEGIN GENERATED: quota:/home:block_hard -->3 TiB<!-- END GENERATED: quota:/home:block_hard --> | <!-- BEGIN GENERATED: quota:/home:inode_hard -->1,500만 개<!-- END GENERATED: quota:/home:inode_hard --> |
-| `/data` | <!-- BEGIN GENERATED: quota:/data:block_hard -->40 TiB<!-- END GENERATED: quota:/data:block_hard --> | <!-- BEGIN GENERATED: quota:/data:inode_hard -->1억 개<!-- END GENERATED: quota:/data:inode_hard --> |
+| `/home` | <!-- BEGIN GENERATED: quota:/home:block_hard -->5 TiB<!-- END GENERATED: quota:/home:block_hard --> | <!-- BEGIN GENERATED: quota:/home:inode_hard -->1,500만 개<!-- END GENERATED: quota:/home:inode_hard --> |
+| `/data` | <!-- BEGIN GENERATED: quota:/data:block_hard -->50 TiB<!-- END GENERATED: quota:/data:block_hard --> | <!-- BEGIN GENERATED: quota:/data:inode_hard -->1억 개<!-- END GENERATED: quota:/data:inode_hard --> |
 
 - `/home`과 `/data` 중 한 곳이라도 용량이나 파일 수 한도를 초과하면 **그 공간에 파일을 더 쓸 수 없고 새 Slurm 잡도 제출할 수 없습니다**. 실행 중인 잡은 계속 실행됩니다.
 - 사용량을 한도 아래로 줄이면 파일 쓰기와 잡 제출이 다시 가능합니다.
@@ -245,7 +245,7 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 논문 마감이 2주 안으로 다가왔거나 졸업 요건을 채워야 하는 등 **급하게 공간이 꼭 필요한 경우에만** 한도를 일시적으로 늘려 드립니다.
 
 - **대상 공간**: `/data`
-- **예외 한도**: 기본 한도의 1.5배인 **60 TiB**
+- **예외 한도**: 기본 한도의 1.5배인 **75 TiB**
 - **기간**: **최대 60일**
 - **인원**: 동시 **최대 5명**, 연구실별 **최대 1계정**
 
