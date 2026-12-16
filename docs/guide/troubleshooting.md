@@ -4,15 +4,40 @@
 
 ## 접속
 
-### 접속이 갑자기 안 되고 비밀번호도 안 먹어요
+### 접속이 갑자기 안 되고 비밀번호도 안 먹어요 { #ban }
 
-- **원인**: 비밀번호를 여러 번 틀려서 접속한 IP가 차단됐을 수 있습니다.
-- **해결**: 접속을 시도한 IP 주소와 시각을 적어 관리자에게 해제를 요청하세요. -> [도움 받기](../help.md)
-- **예방**: SSH 키를 등록해 두고 비밀번호 없이 접속하세요. -> [접속하기](../start/connect.md)
+내 PC에 나온 오류 메시지로 원인을 구분하세요.
+
+| 메시지 | 원인 | 대처 |
+|---|---|---|
+| `Permission denied` | 아이디나 비밀번호 오류, 또는 비밀번호를 여러 번 틀려 내 계정의 비밀번호 로그인이 잠시 차단됨 | 계속 시도하면 IP까지 차단되므로 중단. 아이디를 확인하고 30분 뒤 재시도. 등록한 SSH 키가 있으면 키로 접속 |
+| `Connection refused`, `Connection timed out` | 주소나 포트 오류, 또는 접속 IP 차단 | 아래 순서로 확인 |
+
+1. 주소와 포트가 맞는지 확인합니다. -> [접속 정보](../start/connect.md#접속-정보)
+2. 다른 로그인 노드로 접속해 봅니다. 접속되면 그 노드를 쓰세요.
+3. 휴대폰 테더링처럼 다른 네트워크에서 접속해 봅니다. 여기서만 접속되면 원래 네트워크의 IP가 차단된 것입니다.
+4. 원래 네트워크로 돌아와 내 PC에서 `curl -4 https://ifconfig.me`로 IP 주소를 확인합니다. 이 주소와 접속을 시도한 시각, 오류 메시지를 적어
+   관리자에게 해제를 요청하세요. -> [도움 받기](../help.md)
+
+SSH 키를 등록해 두면 비밀번호를 틀려 차단될 일이 없습니다. -> [SSH 키 등록](../start/connect.md#ssh-key)
+
+### 비밀번호를 잊어버렸어요
+
+SSH 키를 등록했다면 비밀번호 없이 계속 접속할 수 있습니다. `passwd`는 현재 비밀번호를 먼저 물으니, 새 비밀번호가 필요하면 아이디를 적어
+관리자에게 초기화를 요청하세요. -> [도움 받기](../help.md)
+
+### `REMOTE HOST IDENTIFICATION HAS CHANGED`가 나와요 { #host-key }
+
+- **원인**: 내 PC에 저장된 서버 키와 접속한 서버의 키가 다릅니다.
+- **확인**: 이미 접속해 둔 터미널이나 다른 PC로 접속한 로그인 노드에서 `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`를 실행해, 메시지에 나온
+  지문(`SHA256:...`)과 같은지 비교하세요. `login01`과 `login02`의 지문은 같습니다.
+- **해결**: 지문이 같으면 내 PC에서 `ssh-keygen -R "[<로그인 주소>]:<SSH 포트>"`로 저장된 키를 지우고 다시 접속하세요.
+  지문이 다르면 비밀번호를 입력하지 말고, 메시지에 나온 지문을 적어 관리자에게 알려 주세요.
 
 ### 접속이 잠깐 거부됐다가 풀려요
 
 - **원인**: 짧은 시간에 SSH 접속을 너무 많이 새로 열어 잠시 차단됐을 수 있습니다. -> [SSH 접속 빈도](../policy/rules.md#ssh-rate)
+- **확인**: 노드별 내 접속 수와 한도는 `usage`의 `SSH session rate` 줄에서 확인하세요.
 - **해결**: `~/.ssh/config`에 `ControlMaster`를 설정해 이미 열린 연결을 다시 쓰세요. -> [접속하기](../start/connect.md)
 
 ### `This server is for administrators only`가 나오고 접속이 끊겨요 { #hub }
@@ -53,12 +78,13 @@
 | `AssocMaxJobsLimit` | 동시 실행 잡 수가 계정 한도에 도달 | 내 다른 잡이 끝나면 시작. 한도는 `sacctmgr show assoc user=$USER format=Account,MaxJobs`로 확인 |
 | `QOSMaxCpuPerUserLimit` 등 `QOSMax*PerUser` | 내 잡이 쓰는 자원이 QoS의 사용자당 한도에 도달 | 내 다른 잡이 끝나면 시작. 한도는 `qos`, 내 잡이 쓰는 자원은 `sq -m`으로 확인 |
 | `QOSMax*PerJob`, `QOSMin*` | 요청이 QoS의 잡당 허용 범위를 벗어남 | 기다려도 시작하지 않음. 잡을 취소하고 요청을 고쳐 다시 제출 |
-| `ReqNodeNotAvail`, `Reserved for maintenance` | 노드가 점검 중이거나, `--time`이 길어 점검 전에 잡이 끝나지 않음 | 점검이 끝나면 시작. 점검 시각은 `scontrol show res`로 확인 |
+| `ReqNodeNotAvail`, `Reserved for maintenance` | 노드가 점검 중이거나 중단됨. 또는 `--time`이 길어 점검 전에 잡이 끝나지 않음 | 점검이 끝나면 시작. 점검 시각은 `scontrol show res`로, 중단 노드와 이유는 `sinfo -R`로 확인 |
 | `Dependency` | 선행 잡(`--dependency`)을 기다리는 중 | 선행 잡의 상태 확인 |
 | `DependencyNeverSatisfied` | 선행 잡이 실패하는 등 조건을 충족할 수 없음 | 잡은 자동 취소됨. 선행 잡의 문제를 해결한 뒤 다시 제출 |
 | `BeginTime` | `--begin`으로 지정한 시각을 기다리는 중 | 정상. 지정한 시각이 지나면 시작 |
 | `JobHeldUser` | 내가 잡을 보류함(`scontrol hold`) | `scontrol release <JOBID>`로 보류 해제 |
-| `JobHeldAdmin` | 관리자가 잡을 보류함 | 관리자에게 문의 |
+| `JobHeldAdmin` | 관리자가 잡을 보류함 | `scontrol show job <JOBID>`의 출력을 붙여 관리자에게 문의 |
+| `launch failed requeued held` | 노드 문제로 잡을 시작하지 못해 보류됨 | `scancel <JOBID>`로 취소한 뒤 다시 제출 |
 | `JobArrayTaskLimit` | 배열 잡의 동시 실행 수(`%N`)에 도달 | 정상. 앞의 태스크가 끝나면 시작 |
 | `QOSNotAllowed` | 파티션이 허용하지 않는 QoS를 지정함 | 잡을 취소하고 `--qos` 없이 다시 제출 |
 | `PartitionConfig` | 요청이 파티션 설정과 맞지 않음 | `scontrol show job <JOBID>`로 요청을 확인한 뒤 고쳐서 다시 제출 |
@@ -125,7 +151,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 ### `Invalid qos specification`
 
 - **원인**: 내가 쓸 수 없거나 파티션이 허용하지 않는 QoS를 지정했습니다(예: `h200`에 `high`, `cpu`에 `low`).
-- **해결**: 보통은 `--qos`를 빼고 제출하면 됩니다. 내 QoS는 `qos` 명령으로, 파티션마다 쓸 수 있는 QoS는 [QoS](../reference/slurm.md#qos) 표에서 확인하세요.
+- **해결**: 보통은 `--qos`를 빼고 제출하면 됩니다. 내 QoS는 `qos -m`으로, 파티션마다 쓸 수 있는 QoS는 [QoS](../reference/slurm.md#qos) 표에서 확인하세요.
 
 ### 메모리나 CPU 옵션이 거부되거나 무시돼요 { #메모리나-cpu-옵션이-거절되거나-무시돼요 }
 
@@ -164,12 +190,20 @@ sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED�
   `trap`으로 신호를 받아 체크포인트를 저장하세요. -> [선점](../reference/slurm.md#preemption), [체크포인트와 재시작](job-recipes.md#checkpoint)
 - 선점되면 안 되는 GPU 잡은 `--qos=high`로 제출하세요(사용자당 동시 1개). CPU 잡은 `--time`이 짧을수록 QoS의 단계가 높습니다. -> [QoS](../reference/slurm.md#qos)
 
-### 잡이 갑자기 취소됐어요
+### 잡이 갑자기 취소됐어요 { #cancelled }
 
-`sacct -j <JOBID>`의 `State`를 확인하세요.
+```bash
+sacct -j <JOBID> -X --format=JobID,State%30,ExitCode,Reason%30,AdminComment%40
+```
+
+`State`와 `AdminComment` 열에서 이유를 확인하세요.
 
 - **`TIMEOUT`**: `--time`으로 정한 실행 시간을 초과했습니다.
-- **GPU 잡이 취소됨**: [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle) 규칙에 따라 취소됐을 수 있습니다. GPU 사용률은 `usage gpu <JOBID>`로 확인하세요.
+- **`OUT_OF_MEMORY`**: 할당받은 메모리를 초과했습니다. -> [메모리 부족](#oom)
+- **`NODE_FAIL`**: 노드에 문제가 생겼습니다. 잡이 큐로 돌아가지 않았다면 다시 제출하세요.
+- **`CANCELLED by 1234`**: 숫자는 잡을 취소한 계정의 번호입니다. `id -u`의 값과 같으면 내 계정에서 취소한 잡입니다.
+- **`AdminComment`가 `cluster-rule-cancel maintenance-window`**: 클러스터 점검으로 취소됐습니다. -> [점검과 GPU 진단](../policy/rules.md#maintenance)
+- **`AdminComment`가 `cluster-rule-cancel gpu-idle`**: [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle) 규칙에 따라 취소됐습니다. GPU 사용률은 `usage gpu <JOBID>`로 확인하세요.
 
 ### 프로그램이 비정상 종료됐을 때 코어 덤프
 
@@ -181,7 +215,7 @@ sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED�
 ### `module: command not found`, 또는 원하는 CUDA 버전이 없어요
 
 설치된 버전은 `module avail cuda`로 확인하세요. 원하는 버전이 없으면 CUDA가 포함된 [컨테이너](containers.md)를 쓰거나
-관리자에게 설치를 요청하세요. -> [소프트웨어 모듈](modules.md)
+홈에 직접 설치하세요. -> [직접 설치하는 소프트웨어](modules.md#직접-설치하는-소프트웨어)
 
 ### Ray가 `/tmp/ray` 권한 오류로 시작하지 않아요
 
@@ -209,8 +243,10 @@ GPU 잡은 기본값인 `low`로 정해집니다. -> [파티션](../reference/sl
 ### 내가 자원을 얼마나 썼는지 보고 싶어요
 
 ```bash
-sshare -U                                                            # 내 fairshare
-sreport cluster AccountUtilizationByUser start=<시작 날짜> -t hours   # 기간별 사용량
+sshare -U                # 내 fairshare
+
+# 기간별 내 CPU, GPU 사용 시간
+sreport cluster AccountUtilizationByUser user=$USER start=<시작 날짜> -T cpu,gres/gpu -t hours
 ```
 
 ## AI 에이전트로 잡 제출이나 SSH를 해도 되나요?

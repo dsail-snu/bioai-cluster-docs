@@ -81,7 +81,7 @@ df -h /home /data             # 공간 전체의 용량
 !!! warning "AI 에이전트로 전송할 때"
     먼저 에이전트에 [AI 에이전트 규칙](../policy/ai-agents.md)을 넣어야 합니다. 접속 재시도 제한, 동시 전송 금지 등 전송할 때 지켜야 할 규칙이 있습니다.
 
-내 PC의 터미널에서 실행하세요. `<로그인 주소>`와 `<SSH 포트>`는 계정을 발급할 때 알려 드립니다.
+내 PC의 터미널에서 실행하세요. `<로그인 주소>`와 `<SSH 포트>`는 [로그인 배너](../start/connect.md#banner)에서 확인하세요.
 
 ```bash
 # 업로드 (rsync 권장: 이어서 전송, 바뀐 파일만 전송)
@@ -114,6 +114,13 @@ scp -P <SSH 포트> file.tar.gz <아이디>@<로그인 주소>:/data/<아이디>
 
 - 경로별 사용량은 `du` 대신 <!-- BEGIN GENERATED: command:usage:storage -->`usage storage`<!-- END GENERATED: command:usage:storage -->로 확인하세요.
 - 필요 없는 중간 결과와 오래된 체크포인트는 정리해 주세요.
+- 패키지 캐시는 아래 명령으로 정리하세요. 필요한 패키지는 다음에 설치할 때 다시 내려받습니다.
+
+  ```bash
+  uv cache prune                                 # uv
+  pip cache purge                                # pip
+  module load miniforge && conda clean --all     # conda
+  ```
 
 ## 더 읽기
 

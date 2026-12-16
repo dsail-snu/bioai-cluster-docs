@@ -410,7 +410,7 @@ sacct -S <YYYY-MM-DD> -E now -X --format=JobID,JobName,State,Elapsed,AllocTRES%4
 sstat -j <JOBID> --format=JobID,MaxRSS,AveCPU,NTasks
 
 # 기간별 사용량
-sreport cluster AccountUtilizationByUser start=<YYYY-MM-DD> -t hours
+sreport cluster AccountUtilizationByUser user=$USER start=<YYYY-MM-DD> -T cpu,gres/gpu -t hours
 ```
 
 ## 자주 쓰는 옵션 { #options }
@@ -443,7 +443,7 @@ sreport cluster AccountUtilizationByUser start=<YYYY-MM-DD> -t hours
 
 - `--time`이 파티션의 최대 실행 시간보다 길면 제출이 거부됩니다. -> [파티션](#partitions)
 - 컨테이너 옵션은 [컨테이너](../guide/containers.md)를 참고하세요.
-- 전체 옵션은 `man sbatch`, `man srun`이나 [Slurm 공식 문서](https://slurm.schedmd.com/sbatch.html)를 참고하세요.
+- 전체 옵션은 `sbatch --help`, `srun --help`나 [Slurm 공식 문서](https://slurm.schedmd.com/sbatch.html)를 참고하세요.
 
 ## 환경 변수
 

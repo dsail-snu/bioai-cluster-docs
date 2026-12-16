@@ -29,6 +29,7 @@ sq --help       # 전체 옵션
 
 ```bash
 qos         # QoS별 우선순위, 선점 관계, 최대 실행 시간, 사용자당 한도
+qos -m      # 내가 쓸 수 있는 QoS만
 qos --help  # 전체 옵션
 ```
 
@@ -158,6 +159,18 @@ htop                    # CPU, 메모리
 <!-- BEGIN GENERATED: service:dashboard -->
 대시보드 주소는 관리자에게 문의해 주세요.
 <!-- END GENERATED: service:dashboard -->
+
+배너를 다시 보려면 로그인 노드에서 `cat /etc/motd.d/*`를 실행하세요. -> [로그인 배너](../start/connect.md#banner)
+
+<!-- BEGIN GENERATED: service:dashboards -->
+- **Nodes > GPU node**: GPU 노드 한 대의 GPU(사용률, 메모리, 온도, 전력), CPU, 메모리, 디스크, 네트워크. 노드는 위쪽의 **hostname**에서 선택합니다.
+- **Nodes > Node details**: 모든 호스트의 자세한 수치(CPU, 메모리, 디스크, 네트워크). 호스트는 위쪽의 **nodename**에서 선택합니다.
+- **Slurm > Slurm scheduler**: 클러스터 전체의 노드 상태, 사용 중인 CPU와 GPU, 실행 중인 잡과 대기 중인 잡.
+- **Slurm > GPU allocation**: GPU별 현재 사용자와 잡(**Allocations now**), 잡별 GPU 사용률과 메모리, 사용자별, 팀별 할당. 내 잡이 실행 중인 노드와 GPU도 여기서 확인할 수 있습니다.
+- **Storage > Shared filesystems**: 공유 파일시스템(NFS, Storage Scale)의 잡별, 사용자별, 노드별 읽기와 쓰기, 파일 열기, 조회, 생성 횟수와 소요 시간. 파일시스템은 위쪽의 **Filesystem**에서 선택합니다.
+- **Storage > Disks**: 노드별 디스크의 사용자별 읽기와 쓰기(Slurm 잡 밖의 로그인), I/O 대기 시간.
+- **Storage > Storage by person**: 사용자 한 명의 파일시스템별 사용량과 파일 수(경고 수준과 한도), 정리 후보 폴더, 잡과 로그인의 I/O 추이. 값은 `usage storage`와 같습니다. 사용자는 위쪽의 **user**에서 선택합니다.
+<!-- END GENERATED: service:dashboards -->
 
 ## 더 읽기
 

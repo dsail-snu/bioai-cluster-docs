@@ -55,7 +55,7 @@ nvcc --version               # 로드된 버전 확인
 
 - 설치된 버전은 바뀔 수 있으니 `module avail cuda`로 확인하세요.
 - 나중에 결과를 재현해야 하는 잡이라면 버전까지 적어 로드하세요.
-- 원하는 버전이 없으면 관리자에게 요청하거나, CUDA가 포함된 [컨테이너](containers.md)를 쓰세요.
+- 원하는 버전이 없으면 CUDA가 포함된 [컨테이너](containers.md)를 쓰거나 [홈에 직접 설치](#직접-설치하는-소프트웨어)하세요.
 
 !!! tip "로그인 노드에서 `nvidia-smi`가 안 될 때"
     로그인 노드에는 GPU가 없습니다. GPU 잡 안에서 확인하세요. -> [GPU 잡](../start/first-job.md#gpu)
@@ -139,10 +139,28 @@ conda 환경을 컴파일러나 MPI 모듈과 함께 쓰면 `PATH`와 라이브�
 
 ## 직접 설치하는 소프트웨어
 
-- **여러 사람이 쓸 소프트웨어**: [관리자에게 요청](../help.md)하세요. 설치가 끝나면 모두가 `module load`로 쓸 수 있습니다.
-- **혼자 쓸 소프트웨어**: 홈에 설치하세요. 개인 모듈 파일을 만들면 `module use ~/modulefiles`로 추가할 수 있습니다.
-- **직접 빌드**: Spack이나 EasyBuild 모듈을 쓸 수 있습니다(`module avail spack`, `module avail EasyBuild`).
-  빌드는 로그인 노드가 아니라 CPU 잡 안에서 하세요.
+먼저 `module spider <이름>`으로 이미 설치되어 있는지 확인하세요. 없으면 홈에 바로 설치해 쓸 수 있습니다.
+
+| 소프트웨어 | 설치 방법 |
+|---|---|
+| Python 패키지 | [uv](#python-환경-uv) |
+| 생물정보학 도구, 명령줄 도구 | [Conda](#conda). 패키지 검색은 `conda search <이름>` |
+| Docker 이미지로 배포되는 소프트웨어 | [컨테이너](containers.md) |
+| CUDA, 컴파일러, 소스에서 빌드하는 소프트웨어 | EasyBuild(아래 예시)나 Spack(`module load spack`) |
+
+EasyBuild는 홈의 `~/.local/easybuild`에 설치하고 모듈 파일도 만듭니다. 빌드는 로그인 노드가 아니라 CPU 잡 안에서 하세요.
+
+```bash
+module load EasyBuild
+eb --search '^CUDA-'                                # 설치할 수 있는 버전 검색
+eb CUDA-<버전>.eb --robot --accept-eula-for=CUDA    # 설치 (CPU 잡 안에서 실행, CUDA 사용 약관 동의)
+
+module use ~/.local/easybuild/modules/all           # 설치한 모듈을 module avail에 추가
+module load CUDA/<버전>
+```
+
+- **직접 만든 모듈 파일**: `module use ~/modulefiles`로 추가하세요.
+- **여러 사람이 함께 쓸 소프트웨어**: 이름, 버전, 공식 페이지를 적어 [관리자에게 요청](../help.md)하세요. 설치가 끝나면 모두가 `module load`로 쓸 수 있습니다.
 
 ## 더 읽기
 

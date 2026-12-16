@@ -46,7 +46,7 @@
 | 잡 시작 보류, 잡 취소 | 클러스터 점검 | 점검 전에 끝나도록 `--time` 지정 | [점검과 GPU 진단](#maintenance) |
 | 잡 시작 보류 | 잡이 없는 GPU 노드의 정기 진단 | 불필요(몇 분 안에 완료) | [점검과 GPU 진단](#maintenance) |
 
-잘못된 조치를 받았다면 관리자에게 문의해 주세요. -> [이의 신청](#appeal)
+잡이 취소된 이유는 [잡 기록](../guide/troubleshooting.md#cancelled)에서, 규칙별 내 현황은 `usage`에서 확인하세요. 조치가 잘못되었다면 -> [이의 신청](#appeal)
 
 ## 잡 제출 규칙 { #jobs }
 
@@ -130,8 +130,9 @@ Slurm 잡 밖에서 GPU를 쓰는 것은 **금지**입니다. 발견하는 즉�
 
 - SSH 키를 등록하면 비밀번호 없이 접속할 수 있습니다. -> [SSH 키 등록](../start/connect.md#ssh-key)
 - 차단된 IP로는 관리자가 해제할 때까지 접속할 수 없습니다.
+- 차단이 맞는지는 [오류 메시지](../guide/troubleshooting.md#ban)로 확인하세요.
 - 차단되었다면 <!-- BEGIN GENERATED: bot:unban -->관리자에게 해제를 요청하세요.<!-- END GENERATED: bot:unban --> -> [도움 받기](../help.md)
-- 접속 주소와 포트(`<로그인 주소>`, `<SSH 포트>`)는 계정을 발급할 때 관리자가 안내합니다.
+- 접속 주소와 포트(`<로그인 주소>`, `<SSH 포트>`)는 [로그인 배너](../start/connect.md#banner)에서 확인하세요.
 
 ### <!-- BEGIN GENERATED: rule:ssh-rate:title -->SSH 접속 빈도<!-- END GENERATED: rule:ssh-rate:title --> { #ssh-rate }
 
@@ -249,17 +250,21 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 - **기간**: **최대 60일**
 - **인원**: 동시 **최대 5명**, 연구실별 **최대 1계정**
 
-아래 내용을 적어 관리자에게 메일로 신청해 주세요. -> [도움 받기](../help.md)
+먼저 `usage storage`로 사용량을 확인하고 필요 없는 파일을 정리해 주세요. 그래도 부족하면 아래 내용을 적어 관리자에게 메일로 신청해 주세요. -> [도움 받기](../help.md)
 
 - 이름
 - 계정(로그인 아이디)
 - 연구실
 - 기간(최대 60일)
 - 이유
+- `usage storage`의 출력
+
+예외가 적용되면 `usage storage`에 늘어난 한도와 끝나는 날짜가 나옵니다.
 
 ## <!-- BEGIN GENERATED: rule:membership-end:title -->계정 종료<!-- END GENERATED: rule:membership-end:title --> { #leave }
 
 종료일이 있는 계정은 종료일 다음 날부터 새 잡을 제출할 수 없습니다. 실행 중인 잡은 계속 실행됩니다.
+내 종료일은 `usage submit`의 `Account end` 줄에서 확인하세요. `no end date`는 종료일이 없다는 뜻입니다.
 로그인은 종료일 <!-- BEGIN GENERATED: policy:leave_grace_days -->14<!-- END GENERATED: policy:leave_grace_days -->일 뒤부터 차단되니 그 전에 파일을 옮겨 주세요.
 <!-- BEGIN GENERATED: bot:leave -->졸업 등으로 계정을 정리할 때는 관리자에게 알려 주세요.<!-- END GENERATED: bot:leave -->
 
@@ -318,7 +323,7 @@ AI 코딩 에이전트(Claude Code, Codex CLI 등)는 로그인 노드에서 쓸
 자동 조치가 잘못되었다고 생각하면 아래 내용을 적어 관리자에게 메일을 보내 주세요. -> [도움 받기](../help.md)
 
 - 잡 ID, 노드, 발생 시각
-- 상황을 보여 주는 자료(예: `sacct -j <JOBID>`의 출력)
+- 상황을 보여 주는 자료(예: [취소된 이유](../guide/troubleshooting.md#cancelled)를 확인하는 `sacct` 명령의 출력, `usage`의 출력)
 - 잘못된 조치라고 생각하는 이유
 
 잘못된 조치로 확인되면 관리자가 기준을 바로잡습니다. 취소된 잡과 종료된 프로세스는 복구할 수 없으니 다시 실행해 주세요.
