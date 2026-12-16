@@ -66,6 +66,19 @@ df -h /home /data             # 공간 전체의 용량
 
 --8<-- "io-rules.md"
 
+## 여러 노드에서 같은 파일 잠그기 { #lock }
+
+여러 노드의 잡이 작업 목록 같은 파일을 함께 고칠 때는 POSIX 잠금을 쓰세요. Python에서는 `fcntl.lockf`입니다. `flock` 명령과 `fcntl.flock`은
+같은 노드 안에서만 서로를 막습니다. 다른 노드의 잡은 잠긴 줄 모르고 같은 파일을 고칠 수 있습니다.
+
+```python
+import fcntl
+
+with open("queue.lock", "a+") as lock:
+    fcntl.lockf(lock, fcntl.LOCK_EX)    # 다른 노드의 잡도 여기서 기다림
+    ...                                 # 파일 고치기
+```
+
 ## 선점에 대비한 체크포인트 { #checkpoint }
 
 `low`, `medium`, `long` QoS의 잡은 **선점**되어 큐로 돌아갈 수 있습니다. 다시 시작한 잡은 스크립트를 **처음부터** 실행합니다.
