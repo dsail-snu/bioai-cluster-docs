@@ -50,7 +50,7 @@
 1. **모든 계산은 `sbatch`로 제출하는 배치 잡으로 실행하세요.** 대화형 잡(`salloc`, 로그인 노드에서 직접 실행하는 `srun`)은
    제출할 때 거부됩니다. -> [잡 제출 규칙](policy/rules.md#jobs)
 2. **GPU 잡에는 GPU 종류와 수만 지정하세요(`--gres=gpu:h100:4`).** 요청할 수 있는 GPU 수는 파티션마다 정해져 있습니다. -> [GPU 잡](start/first-job.md#gpu)
-3. **할당받은 GPU는 실제로 쓰세요.** 쓰지 않으면 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](policy/rules.md#gpu-idle)
+3. **할당받은 GPU는 모두 쓰세요.** 한 장이라도 쓰지 않으면 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](policy/rules.md#gpu-idle)
 4. **로그인 노드에서 무거운 작업을 실행하지 마세요.** 로그인 노드에는 사용자별 자원 한도가 있습니다. -> [로그인 노드 한도](policy/rules.md#login)
 5. **`--time`은 실제 소요 시간에 가깝게 지정하세요.** 짧은 잡일수록 빈자리에 먼저 들어가 일찍 시작합니다. -> [Backfill](reference/slurm.md#backfill)
 

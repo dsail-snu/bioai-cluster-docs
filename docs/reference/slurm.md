@@ -54,12 +54,12 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 |---|---|
 | `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
-| `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
+| `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
 | `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
-| `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
-| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
+| `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
+| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
 <!-- END GENERATED: commands:table -->
 
 ### 클러스터 명령의 옵션
@@ -210,7 +210,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `cpu` (기본) | 30일 | 20대 | - | `short`, `medium`, `long` |
 | `h100x8` | 하루 | 2대 | 8개만 | `high`, `low` |
 | `h100x4` | 하루 | 5대 | 4개만 | `high`, `low` |
-| `h200` | 하루 | 1대 | 4개, 8개만 | `steinegger`, `low` |
+| `h200` | 하루 | 1대 | 4개, 8개만 | `steinegger`, `high`, `low` |
 <!-- END GENERATED: partitions:table -->
 
 - **파티션 지정**: 보통은 지정하지 않아도 됩니다. CPU 잡은 `cpu`로, GPU 잡은 GPU 종류와 수에 맞는 파티션으로 자동 제출됩니다.
@@ -229,18 +229,18 @@ QoS(Quality of Service)는 잡의 우선순위 단계, 최대 실행 시간, 사
 | `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
 | `long` | `cpu` | 1 | 없음 | 30일 | 1,024개 | - | `--time`이 7일보다 긴 CPU 잡 |
 | `low` | `h100x8`, `h100x4`, `h200` | 1 | 없음 | 하루 | - | - | GPU 파티션에서 `--qos`를 지정하지 않은 잡 |
-| `high` | `h100x8`, `h100x4` | 2 | `low` | 하루 | - | `high`, `steinegger` 합산 1개 | `--qos=high` 옵션을 지정한 잡 |
-| `steinegger` | `h200` | 2 | 없음 | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
+| `high` | `h100x8`, `h100x4`, `h200` | 2 | `low` | 하루 | - | `high`, `steinegger` 합산 1개 | `--qos=high` 옵션을 지정한 잡 |
+| `steinegger` | `h200` | 3 | `low` | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
 <!-- END GENERATED: qos:table -->
 
 - **단계**: 단계가 높은 잡이 먼저 시작합니다. 단계가 같으면 최근 사용량이 적은 사용자의 잡이 먼저 시작합니다. -> [우선순위](#priority)
-- **선점**: 자원이 부족하면 단계가 높은 잡이 낮은 잡을 중단시키고 먼저 시작합니다. 선점 대상은 표의 '선점하는 QoS' 열에서 확인하세요. -> [선점](#preemption)
+- **선점**: 자원이 부족하면 잡이 표의 '선점하는 QoS' 열에 있는 QoS의 잡을 중단시키고 먼저 시작합니다. -> [선점](#preemption)
 - **CPU 잡**: 최대 실행 시간이 짧은 QoS일수록 단계가 높고, 사용자당 CPU 한도는 낮습니다.
-- **동시 실행 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다.
-- **`steinegger`**: `h200`에서 노드당 GPU를 1, 2, 4, 8장 요청할 수 있습니다. 최대 실행 시간은 파티션 대신 QoS 표의 값이 적용됩니다.
+- **실행 자원 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다.
+- **`steinegger`**: `h200`에서 `high`보다 먼저 시작합니다. 실행 중인 `high` 잡은 선점하지 않습니다. 노드당 GPU를 1, 2, 4, 8장 요청할 수 있습니다. 최대 실행 시간은 파티션 대신 QoS 표의 값이 적용됩니다.
 - **한도를 초과하는 요청**: 잡 하나의 요청이 QoS 한도를 초과하면 제출이 거부됩니다(예: `--qos=short --time=3-00:00:00`).
 
-내가 쓸 수 있는 QoS와 한도는 `qos`로, 지금 쓰고 있는 자원은 `sq -m`으로 확인하세요.
+내가 쓸 수 있는 QoS와 한도는 `qos`로, 한도별로 지금 쓰고 있는 자원은 `usage submit`으로 확인하세요.
 
 ```bash
 qos                  # QoS별 우선순위, 선점 관계, 최대 실행 시간, 사용자당 한도
@@ -305,12 +305,12 @@ sshare -U                # 내 fairshare 점수
 
 ## 선점 { #preemption }
 
-자원이 부족하면 단계가 높은 QoS의 잡이 단계가 낮은 잡을 중단시키고 먼저 실행됩니다. 이를 선점이라고 합니다.
+자원이 부족하면 단계가 높은 QoS의 잡이 선점 대상인 QoS의 잡을 중단시키고 먼저 실행됩니다. 이를 선점이라고 합니다.
 
 ### QoS별 선점 관계 { #누가-누구를-선점하나 }
 
 - **CPU 잡**: `short`는 `medium`과 `long`을, `medium`은 `long`을 선점합니다.
-- **GPU 잡**: `high`는 `low`를 선점합니다. `h200`에는 `high`가 없으므로 `low` 잡도 선점되지 않습니다.
+- **GPU 잡**: `high`와 `steinegger`는 `low`를 선점합니다. `high`와 `steinegger` 잡은 선점되지 않습니다.
 
 선점될 수 있는 잡(`medium`, `long`, `low`)은 체크포인트를 저장하도록 작성하세요. 전체 선점 관계는 [QoS](#qos) 표에 있습니다.
 
@@ -377,7 +377,7 @@ sbatch: error: 2 GPUs per node is not taken. Partition h200 takes 4 or 8 GPUs pe
 
 - **GPU 잡**: GPU 1장마다 CPU 24개(물리 코어 12개)가, CPU 1개마다 메모리 9280 MiB가 할당됩니다. GPU 4장이면 CPU 96개와 메모리 약 870 GiB입니다.
 - **CPU 노드의 잡**: CPU 1개마다 메모리 4320 MiB가 할당됩니다. 메모리가 더 필요하면 CPU를 더 요청하세요.
-- **GPU 노드에서 CPU만 쓰는 잡**: GPU 잡용으로 예약된 CPU는 쓸 수 없습니다. QoS는 `low`이므로 `high` 잡에 선점될 수 있습니다.
+- **GPU 노드에서 CPU만 쓰는 잡**: GPU 잡용으로 예약된 CPU는 쓸 수 없습니다. QoS는 `low`이므로 `high`나 `steinegger` 잡에 선점될 수 있습니다.
   -> [GPU 노드에서 CPU만 쓰는 잡](../start/first-job.md#cpu-on-gpu)
 - **메모리 옵션**: `--mem`, `--mem-per-cpu`, `--mem-per-gpu`를 지정하면 제출이 거부됩니다.
 - **GPU 잡의 CPU 옵션**: `--cpus-per-task`, `--cpus-per-gpu`, `--exclusive`는 지정해도 무시됩니다.

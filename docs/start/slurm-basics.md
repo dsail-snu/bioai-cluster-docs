@@ -29,7 +29,7 @@ Slurm을 처음 쓰는 사람을 위해 기본 개념과 명령을 실습과 함
 | **Partition** | 노드 묶음. CPU 노드는 `cpu`, GPU 노드는 `h100x4`, `h100x8`, `h200`. GPU 잡의 파티션은 GPU 종류와 수에 따라 자동 결정 -> [파티션](../reference/slurm.md#partitions) |
 | **Account** | 사용량을 집계하는 단위. GPU 잡은 `gpu`, 나머지는 `cpu`로 자동 결정(`--account` 지정 불필요) -> [계정](../reference/slurm.md#accounts) |
 | **QoS** | 우선순위, 최대 실행 시간, 한도를 정하는 등급. CPU 잡은 `--time`에 따라 `short`, `medium`, `long` 중 하나. GPU 잡은 기본 `low`(`--qos=high`로 변경 가능). 내 QoS는 `qos`로 확인 -> [QoS](../reference/slurm.md#qos) |
-| **Preemption** | 선점. 우선순위 단계가 더 높은 QoS의 잡이 다른 잡을 중단하고 그 자원을 쓰는 것. `high`는 `low`를, `short`는 `medium`과 `long`을, `medium`은 `long`을 선점. 선점된 잡은 큐로 돌아가 처음부터 다시 실행 -> [선점](../reference/slurm.md#preemption) |
+| **Preemption** | 선점. 우선순위 단계가 더 높은 QoS의 잡이 다른 잡을 중단하고 그 자원을 쓰는 것. `high`와 `steinegger`는 `low`를, `short`는 `medium`과 `long`을, `medium`은 `long`을 선점. 선점된 잡은 큐로 돌아가 처음부터 다시 실행 -> [선점](../reference/slurm.md#preemption) |
 | **GRES** | GPU 같은 특수 자원. `--gres=gpu:h100:4`는 노드당 H100 GPU 4장 |
 
 ## 가장 많이 쓰는 명령 { #가장-많이-쓰는-명령-4개 }
@@ -122,7 +122,7 @@ sacct --starttime=today      # 오늘 내 잡
 2. **GPU 잡에는 GPU 종류와 수만 지정하세요(`--gres=gpu:h100:4`).** GPU 수는 파티션마다 정해진 수로만 요청할 수 있고, 파티션, QoS, 계정은 클러스터가 정합니다. -> [GPU 잡](first-job.md#gpu)
 3. **`--time`은 실제 소요 시간에 가깝게 지정하세요.** 짧은 잡일수록 빈자리에 먼저 들어가 일찍 시작합니다.
 4. **선점될 수 있는 잡(`low`, `medium`, `long`)은 체크포인트를 저장하세요.** 선점되면 처음부터 다시 실행됩니다. -> [체크포인트와 재시작](../guide/job-recipes.md#checkpoint)
-5. **GPU를 할당받으면 바로 쓰세요.** 쓰지 않으면 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
+5. **GPU를 할당받으면 바로, 모두 쓰세요.** 한 장이라도 쓰지 않으면 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 다음 단계
 

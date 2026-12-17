@@ -27,7 +27,7 @@
 | 잡 제출 거부 | 제출 잡 한도 도달 | 앞선 잡의 종료 대기, 필요 없는 잡 취소 | [제출 잡 한도](#submit) |
 | 파일 쓰기와 새 잡 제출 거부 | 스토리지 한도 초과 | 필요 없는 파일 정리 | [스토리지 한도](#disk) |
 | 새 잡 제출 거부, 로그인 차단 | 계정 종료일 경과 | 종료일 전에 파일 이전 | [계정 종료](#leave) |
-| 잡 취소 | 할당받은 GPU 전체를 일정 시간 미사용 | GPU를 쓰는 계산만 GPU 잡으로 제출 | [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](#gpu-idle) |
+| 잡 취소 | 할당받은 GPU 중 한 장이라도 일정 시간 미사용 | 실제로 쓸 만큼만 GPU 요청, 할당받은 GPU를 모두 사용 | [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](#gpu-idle) |
 | 잡 종료 | `--time` 초과 | 소요 시간에 맞게 `--time` 지정, 체크포인트 저장 | [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos) |
 | 잡 중단 후 큐로 복귀 | 상위 QoS 잡의 선점 | 체크포인트 저장 | [선점](../reference/slurm.md#preemption) |
 | 잡 취소 | 의존성 조건 충족 불가(선행 잡 실패 등) | 선행 잡의 성공 여부 확인 | [잡이 끝날 때](#job-end) |
@@ -35,7 +35,7 @@
 | 컨테이너 삭제 | 컴퓨팅 노드의 잡 밖에서 컨테이너 실행 | 컨테이너는 잡 안에서 실행 | [잡 밖 컨테이너](#containers) |
 | SSH 접속 거부 | 내 잡이 없는 컴퓨팅 노드에 접속 | 내 잡이 실행 중인 노드에만 접속 | [컴퓨팅 노드 접속](../start/connect.md#compute-nodes) |
 | 남은 프로세스 종료, 임시 파일 삭제 | 노드에서 내 마지막 잡 종료 | 보관할 결과는 잡 안에서 `/home`, `/data`에 저장 | [잡이 끝날 때](#job-end) |
-| 이미지 캐시 삭제 | 컴퓨팅 노드의 이미지 캐시 장기 미사용, 노드 디스크 부족 | 자주 쓰는 이미지는 파일로 저장 | [노드의 이미지 캐시](#container-cache) |
+| 이미지 캐시 삭제 | 컴퓨팅 노드의 이미지 캐시 장기 미사용, 노드 디스크 부족 | 자주 쓰는 이미지는 파일로 저장 | [<!-- BEGIN GENERATED: rule:container-cache:title -->컨테이너 이미지 정리<!-- END GENERATED: rule:container-cache:title -->](#container-cache) |
 | CPU 속도 제한, 프로세스 종료 | 로그인 노드 한도 초과 | 무거운 계산은 `sbatch`로 제출 | [로그인 노드 한도](#login) |
 | 파일 쓰기 거부 | 로그인 노드의 `/tmp`, `/var/tmp` 한도 초과 | 큰 임시 파일은 잡의 `/tmp`, `/data`에 저장 | [로그인 노드 한도](#login) |
 | 임시 파일 삭제 | 로그인 노드의 `/tmp`, `/var/tmp` 파일 장기 미사용, 마지막 접속 종료(`/dev/shm`) | 보관할 파일은 `/home`, `/data`에 저장 | [로그인 노드 한도](#login) |
@@ -51,6 +51,14 @@
 ## 잡 제출 규칙 { #jobs }
 
 --8<-- "job-rules.md"
+
+### <!-- BEGIN GENERATED: rule:running-limits:title -->실행 자원 한도<!-- END GENERATED: rule:running-limits:title --> { #running }
+
+<!-- BEGIN GENERATED: rule:running-limits -->
+한 사람이 동시에 실행하는 잡 수와 자원에는 QoS마다 한도가 있습니다. 한도는 `qos`로 확인하세요. 한도에 도달하면 다음 잡은 실행 중인 잡이 끝날 때까지 **대기**합니다.
+<!-- END GENERATED: rule:running-limits -->
+
+QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 쓰고 있는 자원은 <!-- BEGIN GENERATED: rule:running-limits:check -->`usage submit`<!-- END GENERATED: rule:running-limits:check -->으로 확인합니다.
 
 ### <!-- BEGIN GENERATED: rule:queued-jobs:title -->제출 잡 한도<!-- END GENERATED: rule:queued-jobs:title --> { #submit }
 
@@ -79,7 +87,7 @@ GPU는 파티션마다 정해진 수로만 요청할 수 있습니다. 다른 �
 
 --8<-- "gpu-idle.md"
 
-<!-- BEGIN GENERATED: rule:gpu-idle:criterion -->GPU 사용률이 **5% 이하**이면 쓰지 않는 것으로 봅니다.<!-- END GENERATED: rule:gpu-idle:criterion --> 내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 확인합니다.
+내 잡의 GPU 사용률은 <!-- BEGIN GENERATED: rule:gpu-idle:check -->`usage gpu`<!-- END GENERATED: rule:gpu-idle:check -->로 확인합니다.
 
 !!! danger "GPU를 점유하기만 하는 잡"
     **계산 없이 GPU를 점유하기만 하는 잡은 모든 QoS에서 금지**입니다. 그동안 다른 사람이 GPU를 쓸 수 없기 때문입니다.
@@ -116,7 +124,7 @@ Slurm 잡 밖에서 GPU를 쓰는 것은 **금지**입니다. 발견하는 즉�
 
 아래 행위는 금지입니다. 발견하면 잡을 즉시 취소하고, 관리자 검토를 거쳐 이용을 영구히 제한합니다.
 
-- GPU를 쓰는 것처럼 꾸미는 인위적인 연산이나 주기적인 부하
+- 실제 계산 없이 GPU를 쓰는 것처럼 꾸미는 행위
 - 프로세스 이름 위장
 - 다른 사람의 계정 사용
 
@@ -203,7 +211,7 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 - **자동 삭제**: `/tmp`는 10일, `/var/tmp`는 30일 동안 쓰지 않은 파일을 삭제합니다. `/dev/shm`의 내 파일은 그 노드에서 마지막 접속을
   끊을 때 삭제합니다. 보관할 파일은 `/home`이나 `/data`에 저장하세요.
 
-내 CPU, 메모리, 프로세스 수는 <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->로, 임시 파일 크기는 `du -sh /tmp /var/tmp`로 확인합니다.
+내 CPU, 메모리, 프로세스 수와 `/tmp`, `/var/tmp` 사용량은 <!-- BEGIN GENERATED: rule:login-limits:check -->`usage login-node`<!-- END GENERATED: rule:login-limits:check -->로 확인합니다.
 
 ### <!-- BEGIN GENERATED: rule:login-leftovers:title -->로그인 노드 잔여 프로세스<!-- END GENERATED: rule:login-leftovers:title --> { #login-leftovers }
 
@@ -213,13 +221,13 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 - 접속해서 쓰고 있는 tmux, screen 세션과 그 안의 모든 프로세스
 - 잡을 기다리는 `srun`, `salloc`
 - 로그인 중인 사용자의 에디터 서버
-- CPU를 쓰는 프로세스(하위 프로세스까지 합쳐 코어 하나의 1% 이상)
+- 실행 중인 작업
 
 | 정리 대상 | 기준 | 조치 |
 |---|---|---|
-| tmux, screen, 에디터 서버에 속하지 않은 프로세스 | 로그인 세션도 CPU 사용도 없이 **24시간** 경과 | 자동 종료 |
-| 에디터나 노트북 서버(VS Code, Cursor, JetBrains, Jupyter 등)와 그 하위 프로세스 | 로그인 세션도 CPU 사용도 없이 **12시간** 경과 | 자동 종료 |
-| tmux, screen 세션 | 접속(attach)도 CPU 사용도 없이 **30일** 경과 | 자동 종료 |
+| tmux, screen, 에디터 서버에 속하지 않은 프로세스 | 사용 없이 **24시간** 경과 | 자동 종료 |
+| 에디터나 노트북 서버(VS Code, Cursor, JetBrains, Jupyter 등)와 그 하위 프로세스 | 사용 없이 **12시간** 경과 | 자동 종료 |
+| tmux, screen 세션 | 사용 없이 **30일** 경과 | 자동 종료 |
 | Ctrl-Z로 멈춘 프로세스(tmux, screen, 에디터 서버 제외) | 멈춘 뒤 **3일** 경과 | 자동 종료 |
 | 부모 프로세스가 회수하지 않은 좀비 프로세스 | **1시간** 초과 | 부모 프로세스에 SIGCHLD 신호 전송 |
 | 로그인 기간이 끝난 계정의 모든 프로세스 | - | 자동 종료 |
@@ -278,11 +286,15 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 컨테이너는 Slurm 잡 안에서만 실행하세요. 잡 밖에서 컨테이너를 실행하는 것은 **금지**입니다. 발견하는 즉시 자동으로 삭제하며, 볼륨은 그대로 둡니다.
 <!-- END GENERATED: rule:container-outside-slurm -->
 
-### 노드의 이미지 캐시 { #container-cache }
+### <!-- BEGIN GENERATED: rule:container-cache:title -->컨테이너 이미지 정리<!-- END GENERATED: rule:container-cache:title --> { #container-cache }
 
 자주 쓰는 이미지는 `.sqsh`나 `.sif` 파일로 `/home`이나 `/data`에 저장해 두세요.
-컴퓨팅 노드의 로컬 디스크에 있는 Enroot 이미지 캐시와 Podman 저장소는 오래 쓰지 않으면 자동으로 삭제됩니다. 디스크가 부족할 때도 오래된 것부터 삭제됩니다.
-사용 중인 이미지는 삭제하지 않으며, 삭제된 이미지는 다시 내려받을 수 있습니다. -> [컨테이너 가이드](../guide/containers.md)
+
+<!-- BEGIN GENERATED: rule:container-cache -->
+각 노드에 받아 둔 컨테이너 이미지(Enroot, Podman)는 **7일** 동안 쓰지 않으면 자동으로 삭제합니다. 디스크 사용률이 **80%**를 넘으면 오래 쓰지 않은 것부터 삭제합니다. 사용 중인 이미지는 삭제하지 않습니다.
+<!-- END GENERATED: rule:container-cache -->
+
+삭제된 이미지는 다시 내려받을 수 있습니다. -> [컨테이너 가이드](../guide/containers.md)
 
 ## 점검과 GPU 진단 { #maintenance }
 

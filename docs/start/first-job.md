@@ -62,7 +62,7 @@ srun python train.py
 
 - **GPU 수**: 위에 없는 수를 요청하면 제출이 거부되고 이유가 화면에 나옵니다.
 - **GPU 종류**: 지정하지 않으면 `h100`입니다. H200을 쓰려면 `--gres=gpu:h200:8`처럼 지정하세요.
-- **QoS**: 지정하지 않으면 `low`입니다. 자원이 비어 있으면 바로 시작하지만 `high` 잡에 선점될 수 있습니다.
+- **QoS**: 지정하지 않으면 `low`입니다. 자원이 비어 있으면 바로 시작하지만 `high`나 `steinegger` 잡에 선점될 수 있습니다.
   선점되면 안 되는 잡은 `--qos=high`로 제출하세요. `high` 잡은 사용자당 동시에 1개만 실행됩니다. -> [QoS](../reference/slurm.md#qos)
 - **CPU와 메모리**: GPU 수에 비례해 자동으로 할당됩니다. `--mem`, `--mem-per-cpu`, `--mem-per-gpu`는 지정할 수 없고,
   `--cpus-per-task`와 `--cpus-per-gpu`는 지정해도 무시됩니다.
@@ -71,7 +71,7 @@ srun python train.py
 ## 4. GPU 노드에서 CPU만 쓰는 잡 { #cpu-on-gpu }
 
 GPU 노드에도 CPU만 쓰는 잡을 제출할 수 있습니다. 다만 GPU 잡 몫으로 예약된 CPU는 쓸 수 없어서, 노드마다 쓸 수 있는 CPU는 몇 개뿐입니다.
-아래 예시가 한 노드에서 할당받을 수 있는 최대 크기입니다. QoS는 `low`이므로 `high` GPU 잡에 선점될 수 있습니다.
+아래 예시가 한 노드에서 할당받을 수 있는 최대 크기입니다. QoS는 `low`이므로 `high`나 `steinegger` 잡에 선점될 수 있습니다.
 
 ```bash
 sbatch --partition=h100x4 --cpus-per-task=16 --time=2:00:00 prep.sh

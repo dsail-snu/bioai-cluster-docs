@@ -180,7 +180,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요 { #requeue }
 
-실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: `low` 잡은 `high` 잡에, `long` 잡은 `short` 잡에 선점됨).
+실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: `low` 잡은 `high`나 `steinegger` 잡에, `long` 잡은 `short` 잡에 선점됨).
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED면 선점 (-D: 이전 실행 기록까지 표시)

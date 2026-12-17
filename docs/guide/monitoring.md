@@ -33,33 +33,33 @@ qos -m      # 내가 쓸 수 있는 QoS만
 qos --help  # 전체 옵션
 ```
 
-`qos`에는 한도만 나옵니다. 내가 쓰고 있는 자원은 `sq -m`, 제출한 잡 수는 `usage submit`으로 확인하세요.
+`qos`에는 한도만 나옵니다. 내가 쓰고 있는 자원과 제출한 잡 수는 `usage submit`으로 확인하세요.
 QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세요.
 
 ## 규칙별 내 현황: `usage` { #usage }
 
-`usage`로 규칙별 내 사용량과 한도를 확인하세요. 한도에 가까우면 노란색, 초과하면 빨간색으로 나옵니다.
+`usage`로 클러스터의 모든 규칙과 한도에 대한 내 현황을 확인하세요. 스토리지 용량과 파일 수, 로그인 노드의 자원과 `/tmp`, QoS별 실행 자원, 제출한 잡 수가 한도와 함께 나옵니다. 한도에 가까우면 노란색, 초과하면 빨간색으로 나옵니다.
 
 <!-- BEGIN GENERATED: commands:table -->
 | 명령 | 내용 |
 |---|---|
 | `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
-| `usage` | 규칙별 내 현황 (경고, 한도, 취소) |
+| `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
 | `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
-| `usage submit` | 새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류 |
-| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도 |
+| `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
+| `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
 <!-- END GENERATED: commands:table -->
 
 ```bash
 usage                 # 모든 규칙의 내 현황
 usage gpu <JOBID>     # 잡의 실제 GPU 사용률
-usage storage         # /home, /data의 내 사용량과 한도
+usage storage         # /home, /data의 내 용량과 파일 수, 한도
 usage io              # 공유 스토리지 I/O의 내 점유율
-usage submit          # 새 잡 제출 가능 여부와 거부 이유
-usage login-node      # 이 로그인 노드의 내 CPU, 메모리, 프로세스 수
+usage submit          # 실행 중인 자원과 제출한 잡 수, 새 잡 제출 가능 여부
+usage login-node      # 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량
 usage -h              # 전체 하위 명령과 옵션
 ```
 
@@ -150,7 +150,7 @@ htop                    # CPU, 메모리
 - **GPU 사용률이 계속 낮을 때**: 데이터를 읽는 속도가 느린 탓일 수 있습니다. 데이터로더 워커 수를 늘리고, 묶음 파일로 만든 데이터를 잡의
   `/tmp`에 풀어서 쓰세요. -> [공유 스토리지 I/O 줄이기](storage.md#io)
 - **GPU 메모리가 많이 남을 때**: 배치 크기를 키우세요.
-- **할당받은 GPU를 쓰지 않을 때**: 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
+- **할당받은 GPU 중 한 장이라도 쓰지 않을 때**: 잡이 자동으로 취소됩니다. -> [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](../policy/rules.md#gpu-idle)
 
 ## 웹 대시보드
 

@@ -696,7 +696,7 @@
             }
           ],
           "summary": "whether a new job of yours would be refused: the queued-job cap and the submit holds, with why",
-          "summary_ko": "새 잡 거부 여부와 이유: 제출 잡 한도, 제출 보류",
+          "summary_ko": "실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유",
           "usage": "usage submit [OPTIONS]"
         },
         {
@@ -762,13 +762,13 @@
               "metavar": ""
             }
           ],
-          "summary": "your CPU, memory and tasks on this login node against the per-person limits",
-          "summary_ko": "이 로그인 노드의 내 CPU, 메모리, 프로세스 수와 사용자별 자원 한도",
+          "summary": "your CPU, memory, tasks and /tmp on this login node against the per-person limits",
+          "summary_ko": "이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도",
           "usage": "usage login-node [OPTIONS]"
         }
       ],
       "summary": "where you stand against every rule that warns, limits or cancels",
-      "summary_ko": "규칙별 내 현황 (경고, 한도, 취소)",
+      "summary_ko": "모든 규칙과 한도별 내 현황",
       "usage": "usage [gpu|storage|io|submit|login-node] [OPTIONS]"
     }
   },
@@ -898,6 +898,7 @@
       "preemptible": null,
       "qos": [
         "steinegger",
+        "high",
         "low"
       ],
       "tier": 1
@@ -1037,7 +1038,8 @@
       "own": false,
       "partitions": [
         "h100x8",
-        "h100x4"
+        "h100x4",
+        "h200"
       ],
       "preempt": [
         "low"
@@ -1059,13 +1061,15 @@
       "partitions": [
         "h200"
       ],
-      "preempt": [],
+      "preempt": [
+        "low"
+      ],
       "running_per_person": 1,
       "shares_license": [
         "high",
         "steinegger"
       ],
-      "tier": 2
+      "tier": 3
     }
   ],
   "quota": {
@@ -1124,6 +1128,7 @@
       "title_en": "/scratch purge",
       "values": {
         "scratch_space_grace_days": 3,
+        "scratch_space_projects_kept": true,
         "scratch_space_stale_days": 60
       }
     },
@@ -1196,6 +1201,19 @@
       "title_en": "Containers outside Slurm jobs on compute nodes",
       "values": {
         "cluster_remove_containers": "enforce"
+      }
+    },
+    {
+      "action": "purge",
+      "active": true,
+      "anchor": "policy/rules/#container-cache",
+      "check": "usage",
+      "id": "container-cache",
+      "title": "컨테이너 이미지 정리",
+      "title_en": "Container image cleanup",
+      "values": {
+        "container_storage_gc_max_used_percent": 80,
+        "container_storage_gc_unused_days": 7
       }
     },
     {
@@ -1319,7 +1337,7 @@
     },
     {
       "action": "cancel",
-      "active": false,
+      "active": true,
       "admins_after_seconds": null,
       "admins_alerts": [],
       "after_seconds": 120,
@@ -1332,6 +1350,16 @@
       "values": {
         "cluster_cancel_gpu_per_node": "enforce"
       }
+    },
+    {
+      "action": "limit",
+      "active": true,
+      "anchor": "policy/rules/#running",
+      "check": "usage submit",
+      "id": "running-limits",
+      "title": "실행 자원 한도",
+      "title_en": "Running job limits",
+      "values": {}
     },
     {
       "action": "refuse",
@@ -1429,7 +1457,7 @@
       "scope": [],
       "title_not": [],
       "use": "GPU 유휴 잡",
-      "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (every GPU the job was allocated sat idle the whole time)."
+      "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (a GPU the job was allocated sat idle the whole time)."
     },
     {
       "not": [
@@ -1441,7 +1469,7 @@
       "scope": [],
       "title_not": [],
       "use": "GPU 유휴 시간",
-      "why": "The minutes a job's GPUs sat at or under the idle threshold (the weekly summary), in the noun the owner named for idle (GPU 유휴, 2026-11-27); the verb forms (쉰, 쉼, 쉬는 중) read as rest. A GPU 유휴 잡 is the other measure, a job whose GPUs all sat idle for the rule's hours."
+      "why": "The minutes a job's GPUs sat at or under the idle threshold (the weekly summary), in the noun the owner named for idle (GPU 유휴, 2026-11-27); the verb forms (쉰, 쉼, 쉬는 중) read as rest. A GPU 유휴 잡 is the other measure, a job with a GPU that sat idle for the rule's hours."
     },
     {
       "not": [
@@ -1898,6 +1926,15 @@
       "why": "The scratch purge, named by the path people type; the place is /scratch in titles and sentences alike."
     },
     {
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "컨테이너 (?:캐시|저장소) 정리"
+      ],
+      "use": "컨테이너 이미지 정리",
+      "why": "The cleanup of the container images each node keeps (Enroot, Podman), what people pulled, named by what they see go (2026-12-17)."
+    },
+    {
       "not": [
         "공유 스토리지 부하"
       ],
@@ -2038,6 +2075,15 @@
       ],
       "use": "제출 잡 한도",
       "why": "The cap counts queued and running jobs together, as a 한도."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "동시 실행 한도"
+      ],
+      "use": "실행 자원 한도",
+      "why": "What a person's running jobs may hold at once (CPUs, GPUs, jobs), as a 한도."
     },
     {
       "not": [],
