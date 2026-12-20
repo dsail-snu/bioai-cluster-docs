@@ -281,7 +281,7 @@
             "-G",
             "--gpus"
           ],
-          "help": "each GPU of each node: its type, who holds it and for how long (--view gpus)",
+          "help": "each GPU of each node: its type, who holds it and for how long, and from the monitoring stack what it does now and who uses it outside Slurm (--view gpus)",
           "metavar": ""
         },
         {
@@ -781,6 +781,80 @@
           "summary": "your CPU, memory, tasks and /tmp on this login node against the per-person limits",
           "summary_ko": "이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도",
           "usage": "usage login-node [OPTIONS]"
+        },
+        {
+          "name": "actions",
+          "options": [
+            {
+              "flags": [
+                "-u",
+                "--user"
+              ],
+              "help": "someone else's instead of yours",
+              "metavar": "NAME"
+            },
+            {
+              "flags": [
+                "--brief"
+              ],
+              "help": "the rules that acted alone, nothing when none did or Prometheus is slow: the lines a login prints",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--json"
+              ],
+              "help": "one object, schema 1 (below), with window_days and actions: rule, title, count, last, check",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--theme"
+              ],
+              "help": "catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command",
+              "metavar": "FLAVOUR"
+            },
+            {
+              "flags": [
+                "--themes"
+              ],
+              "help": "list the flavours with a swatch",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--color",
+                "--colour"
+              ],
+              "help": "always, never or auto (default; $NO_COLOR is honoured)",
+              "metavar": "WHEN"
+            },
+            {
+              "flags": [
+                "--no-color",
+                "--no-colour"
+              ],
+              "help": "the same as --color never",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--ascii"
+              ],
+              "help": "ASCII glyphs for terminals without UTF-8",
+              "metavar": ""
+            },
+            {
+              "flags": [
+                "--wide"
+              ],
+              "help": "every column at full width, whatever the terminal fits",
+              "metavar": ""
+            }
+          ],
+          "summary": "what the cluster's rules did to you lately: each rule, how many times, when last",
+          "summary_ko": "최근 규칙이 내게 한 자동 조치",
+          "usage": "usage actions [OPTIONS]"
         }
       ],
       "summary": "where you stand against every rule that warns, limits or cancels",
@@ -928,6 +1002,7 @@
   },
   "policy": {
     "accounting_known": true,
+    "actions_days": 7,
     "cpu_jobs_use_default_memory": true,
     "force_gpu_partition": false,
     "gpu_jobs_use_defaults": true,

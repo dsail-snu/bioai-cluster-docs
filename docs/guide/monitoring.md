@@ -51,6 +51,7 @@ QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
+| `usage actions` | 최근 규칙이 내게 한 자동 조치 |
 <!-- END GENERATED: commands:table -->
 
 ```bash

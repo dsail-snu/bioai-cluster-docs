@@ -15,10 +15,11 @@ BioAI 클러스터 `bioai-cluster`의 사용 가이드입니다. 페이지는 �
 
 ## 관련 저장소
 
-| 저장소 | 내용 |
-|---|---|
-| [deepops](https://github.com/12kimih/deepops) | 클러스터 설정 도구, 이 사이트의 검사와 빌드 도구 |
-| bioai-cluster-docs | 이 저장소 |
+| 저장소 | 내용 | 공개 범위 |
+|---|---|---|
+| [deepops](https://github.com/12kimih/deepops) | 클러스터 설정 도구, 이 사이트의 검사와 빌드 도구 | 공개 |
+| 클러스터 설정 | 이 사이트의 수치를 만드는 설정. 관리자용 | 비공개 |
+| bioai-cluster-docs | 이 저장소 | 공개 |
 
 ## 미리 보기
 
@@ -47,4 +48,14 @@ uv run scripts/docs/site_facts.py --public <path to bioai-cluster-docs>/data/sit
 
 ## 게시
 
-`main`에 푸시하면 모든 검사를 거쳐 GitHub Pages에 게시됩니다. 사이트 구성은 [사용자 문서 사이트](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md)를 참고하세요. 이 README는 docs-site 훅이 사이트 설정으로 생성합니다.
+`main`에 푸시하면 모든 검사를 거쳐 GitHub Pages에 게시됩니다. 사이트 구성은 [사용자 문서 사이트](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md)를 참고하세요.
+
+## 문서
+
+| 가이드 | 대상 |
+|---|---|
+| [BioAI 클러스터 사용 가이드](https://dsail-snu.github.io/bioai-cluster-docs/) | 클러스터 사용자 |
+| [작성 규칙](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site-writing.md) | 페이지를 쓰는 사람 |
+| [사용자 문서 사이트](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) | 사이트의 빌드와 검사 방식 |
+
+이 README는 docs-site 훅이 사이트 설정으로 생성합니다.

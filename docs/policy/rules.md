@@ -48,6 +48,8 @@
 
 잡이 취소된 이유는 [잡 기록](../guide/troubleshooting.md#cancelled)에서, 규칙별 내 현황은 `usage`에서 확인하세요. 조치가 잘못되었다면 -> [이의 신청](#appeal)
 
+최근 <!-- BEGIN GENERATED: policy:actions_days -->7<!-- END GENERATED: policy:actions_days -->일 동안 나에게 적용된 자동 조치는 로그인할 때 화면에 나옵니다. 언제든 <!-- BEGIN GENERATED: command:usage:actions -->`usage actions`<!-- END GENERATED: command:usage:actions -->로 다시 볼 수 있습니다.
+
 ## 잡 제출 규칙 { #jobs }
 
 --8<-- "job-rules.md"

@@ -34,7 +34,7 @@ srun python align.py --threads "$SLURM_CPUS_PER_TASK"
 ```
 
 - **파티션**: 지정하지 않으면 `cpu`로 정해집니다.
-- **QoS**: `--time`에 따라 자동으로 정해집니다. 하루 이하는 `short`, 7일 이하는 `medium`, 7일 초과는 `long`입니다.
+- **QoS**: `--time`에 따라 자동으로 정해집니다. <!-- BEGIN GENERATED: qos:by-time -->하루 이하는 `short`, 7일 이하는 `medium`, 7일 초과는 `long`<!-- END GENERATED: qos:by-time -->입니다.
   실행 시간이 짧은 QoS일수록 잡이 먼저 시작하고, 더 긴 QoS의 잡을 선점할 수 있습니다. -> [QoS](../reference/slurm.md#qos)
 - **`--time`**: 지정하지 않으면 최대 실행 시간은 <!-- BEGIN GENERATED: slurm:default_time_seconds:span -->12시간<!-- END GENERATED: slurm:default_time_seconds:span -->이고 QoS는 `short`입니다. 실제 걸리는 시간에 가깝게 지정할수록 빨리 시작합니다.
 - **메모리**: CPU 수에 비례해 자동으로 할당되며, `--mem`과 `--mem-per-cpu`는 지정할 수 없습니다. 메모리가 더 필요하면 CPU를 더 요청하세요.

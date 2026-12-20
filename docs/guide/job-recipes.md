@@ -41,7 +41,7 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 mkdir -p logs && sbatch preprocess.sh
 ```
 
-- QoS는 `--time`으로 정해집니다. 하루 이하는 `short`, 7일 이하는 `medium`, 7일 초과는 `long`이고, 짧은 잡일수록 먼저
+- QoS는 `--time`으로 정해집니다. <!-- BEGIN GENERATED: qos:by-time -->하루 이하는 `short`, 7일 이하는 `medium`, 7일 초과는 `long`<!-- END GENERATED: qos:by-time -->이고, 짧은 잡일수록 먼저
   시작합니다. `medium`과 `long` 잡은 더 짧은 QoS의 잡에 선점될 수 있으니 체크포인트를 저장해 두세요. -> [QoS](../reference/slurm.md#qos)
 - 여러 노드를 쓰는 MPI 잡은 `--nodes`와 `--ntasks-per-node`를 지정하고 `srun`으로 실행하세요. -> [MPI 잡](#mpi)
 

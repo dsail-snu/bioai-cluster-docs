@@ -60,6 +60,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
+| `usage actions` | 최근 규칙이 내게 한 자동 조치 |
 <!-- END GENERATED: commands:table -->
 
 ### 클러스터 명령의 옵션
@@ -110,7 +111,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `--view` `WHICH` | the resource table: grouped (pools, their nodes), partitions, nodes or gpus (기본: `grouped`) |
 | `-P`, `--partitions` | pool totals only (--view partitions) |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N (--view nodes) |
-| `-G`, `--gpus` | each GPU of each node: its type, who holds it and for how long (--view gpus) |
+| `-G`, `--gpus` | each GPU of each node: its type, who holds it and for how long, and from the monitoring stack what it does now and who uses it outside Slurm (--view gpus) |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |
 | `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
 | `--json` | the model as JSON, for scripts (ignores $SQ_OPTIONS) |
@@ -196,6 +197,20 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
 | `--json` | one object, schema 1 (below) |
+| `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
+| `--themes` | list the flavours with a swatch |
+| `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |
+| `--no-color`, `--no-colour` | the same as --color never |
+| `--ascii` | ASCII glyphs for terminals without UTF-8 |
+| `--wide` | every column at full width, whatever the terminal fits |
+
+#### `usage actions`의 옵션
+
+| 옵션 | 설명 |
+|---|---|
+| `-u`, `--user` `NAME` | someone else's instead of yours |
+| `--brief` | the rules that acted alone, nothing when none did or Prometheus is slow: the lines a login prints |
+| `--json` | one object, schema 1 (below), with window_days and actions: rule, title, count, last, check |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
 | `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |

@@ -15,10 +15,11 @@ The user guide of `bioai-cluster`, the BioAI cluster. Its pages are in Korean.
 
 ## Repositories
 
-| Repository | Contents |
-|---|---|
-| [deepops](https://github.com/12kimih/deepops) | What sets up the cluster, and the tools that check and build this site |
-| bioai-cluster-docs | This repository |
+| Repository | Contents | Visibility |
+|---|---|---|
+| [deepops](https://github.com/12kimih/deepops) | What sets up the cluster, and the tools that check and build this site | Public |
+| The cluster's configuration | The settings the numbers here are made from, for administrators | Private |
+| bioai-cluster-docs | This repository | Public |
 
 ## Preview
 
@@ -47,4 +48,14 @@ uv run scripts/docs/site_facts.py --public <path to bioai-cluster-docs>/data/sit
 
 ## Publishing
 
-A push to `main` runs every check and then publishes the site with GitHub Pages. [A cluster's user docs site](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) explains how the site is put together. This README is written by the docs-site hook from the site's own settings.
+A push to `main` runs every check and then publishes the site with GitHub Pages. [A cluster's user docs site](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) explains how the site is put together.
+
+## Documentation
+
+| Guide | For |
+|---|---|
+| [BioAI cluster user guide](https://dsail-snu.github.io/bioai-cluster-docs/) | People who use the cluster |
+| [Writing rules](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site-writing.md) | People who write its pages |
+| [A cluster's user docs site](https://github.com/12kimih/deepops/blob/main/docs/deepops/docs-site.md) | How the site is built and checked |
+
+This README is written by the docs-site hook from the site's own settings.
