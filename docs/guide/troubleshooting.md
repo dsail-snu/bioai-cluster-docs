@@ -150,7 +150,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### `Invalid qos specification`
 
-- **원인**: 내가 쓸 수 없거나 파티션이 허용하지 않는 QoS를 지정했습니다(예: `h200`에 `high`, `cpu`에 `low`).
+- **원인**: 내가 쓸 수 없거나 파티션이 허용하지 않는 QoS를 지정했습니다(예: `h100x4`에 `steinegger`, `cpu`에 `low`).
 - **해결**: 보통은 `--qos`를 빼고 제출하면 됩니다. 내 QoS는 `qos -m`으로, 파티션마다 쓸 수 있는 QoS는 [QoS](../reference/slurm.md#qos) 표에서 확인하세요.
 
 ### 메모리나 CPU 옵션이 거부되거나 무시돼요 { #메모리나-cpu-옵션이-거절되거나-무시돼요 }
