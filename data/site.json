@@ -252,11 +252,19 @@
           "metavar": ""
         },
         {
+          "default": "grouped",
+          "flags": [
+            "--view"
+          ],
+          "help": "the resource table: grouped (pools, their nodes), partitions, nodes or gpus",
+          "metavar": "WHICH"
+        },
+        {
           "flags": [
             "-P",
             "--partitions"
           ],
-          "help": "pool totals only",
+          "help": "pool totals only (--view partitions)",
           "metavar": ""
         },
         {
@@ -265,7 +273,15 @@
             "--nodes",
             "--show-nodes"
           ],
-          "help": "a flat node list, as in sinfo -N",
+          "help": "a flat node list, as in sinfo -N (--view nodes)",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "-G",
+            "--gpus"
+          ],
+          "help": "each GPU of each node: its type, who holds it and for how long (--view gpus)",
           "metavar": ""
         },
         {
@@ -1179,10 +1195,12 @@
       "title_en": "SSH session rate",
       "values": {
         "cluster_user_warn_fraction": 0.9,
-        "ssh_rate_block_max_minutes": 60,
+        "ssh_rate_block_factor": 2,
+        "ssh_rate_block_max_minutes": 1440,
         "ssh_rate_block_minutes": 10,
         "ssh_rate_mode": "refuse",
         "ssh_rate_refuse_sessions": 100,
+        "ssh_rate_repeat_hours": 24,
         "ssh_rate_warn_sessions": 90,
         "ssh_rate_window_minutes": 10
       }
@@ -2115,6 +2133,27 @@
       ],
       "use": "주간 GPU 사용 현황",
       "why": "The weekly summary's card, one fixed name in Slack and the docs; its period goes in the header's date."
+    },
+    {
+      "code": "MONTH_TITLE",
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "^(?::\\w+:\\s+)?월간 GPU 사용(?! 현황)",
+        "지난달 GPU 사용"
+      ],
+      "use": "월간 GPU 사용 현황",
+      "why": "The monthly summary's card (the last calendar month, its month in the header's date), named as the weekly one."
+    },
+    {
+      "code": "KINDS_TITLE",
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "GPU (?:타입|유형|모델)별"
+      ],
+      "use": "GPU 종류별 QoS별 사용량",
+      "why": "The GPU status messages' table of GPU-hours by the GPU's type and the job's QoS."
     },
     {
       "code": "TITLE",

@@ -107,8 +107,10 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `--group` | pending jobs above running ones (--no-group: job ID order) |
 | `--split` | break each pool into the partitions it is split across |
 | `--cpu-nodes` | the nodes of pools without GPUs, not only their totals (기본: 끔) |
-| `-P`, `--partitions` | pool totals only |
-| `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N |
+| `--view` `WHICH` | the resource table: grouped (pools, their nodes), partitions, nodes or gpus (기본: `grouped`) |
+| `-P`, `--partitions` | pool totals only (--view partitions) |
+| `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N (--view nodes) |
+| `-G`, `--gpus` | each GPU of each node: its type, who holds it and for how long (--view gpus) |
 | `--gres` `NAME` | the generic resource to count (default: the one most nodes have) |
 | `-i`, `--interval` `SEC`, `--iterate` `SEC` | redraw in place every SEC seconds (at least 2): arrows and PgUp/PgDn move, q stops; while Slurm fails or does not answer, the wait doubles, up to 60s or SEC if longer |
 | `--json` | the model as JSON, for scripts (ignores $SQ_OPTIONS) |
