@@ -179,7 +179,7 @@
             "-a",
             "--all"
           ],
-          "help": "everything: everyone's jobs (--queue all), USERS and every pool's nodes",
+          "help": "everything: everyone's jobs (--queue all), USERS, every pool's nodes, and after this cluster each other one its accounting database serves",
           "metavar": ""
         },
         {
@@ -1030,13 +1030,14 @@
     "leave_grace_days": 14,
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 200,
-    "ports_closed": false,
+    "ports_closed": true,
     "quota_exception": {
       "days": 60,
       "factor": 1.5,
       "people": 5,
       "per_team": 1
     },
+    "running_limits": true,
     "stale_days": 60,
     "strict_gpu_type": false,
     "submit_holds": true,
@@ -1354,8 +1355,7 @@
       "title": "Slurm 잡 밖 GPU 프로세스",
       "title_en": "GPU processes outside Slurm jobs",
       "values": {
-        "cluster_end_gpu_processes": "enforce",
-        "slurm_enable_monitoring": true
+        "cluster_end_gpu_processes": "enforce"
       }
     },
     {
@@ -1402,6 +1402,26 @@
       }
     },
     {
+      "action": "end",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 600,
+      "alert": "LoginLoadProcess",
+      "anchor": "policy/rules/#login-load",
+      "check": "usage",
+      "id": "login-load",
+      "title": "로그인 노드 과부하 프로그램",
+      "title_en": "Programs overloading shared services",
+      "values": {
+        "login_load_polling_minutes": 10,
+        "login_load_polling_mode": "enforce",
+        "login_load_polling_per_minute": 20,
+        "login_load_tree_size_mode": "enforce",
+        "login_load_tree_size_seconds": 60
+      }
+    },
+    {
       "action": "refuse",
       "active": true,
       "admins_after_seconds": null,
@@ -1442,6 +1462,22 @@
       "title_en": "GPUs per node",
       "values": {
         "cluster_cancel_gpu_per_node": "enforce"
+      }
+    },
+    {
+      "action": "cancel",
+      "active": true,
+      "admins_after_seconds": null,
+      "admins_alerts": [],
+      "after_seconds": 3600,
+      "alert": "JobUnrunnable",
+      "anchor": "policy/rules/#unrunnable-job",
+      "check": "usage",
+      "id": "unrunnable-job",
+      "title": "실행 불가 잡",
+      "title_en": "Jobs that can never run",
+      "values": {
+        "cluster_cancel_unrunnable_jobs": "enforce"
       }
     },
     {
@@ -1507,11 +1543,6 @@
       },
       {
         "folder": "Storage",
-        "title": "Shared filesystems",
-        "uid": "shared-filesystems"
-      },
-      {
-        "folder": "Storage",
         "title": "Disks",
         "uid": "storage-io"
       },
@@ -1519,6 +1550,11 @@
         "folder": "Storage",
         "title": "Storage by person",
         "uid": "storage-person"
+      },
+      {
+        "folder": "Storage",
+        "title": "Shared filesystems",
+        "uid": "shared-filesystems"
       }
     ],
     "folders_weighed": false,
@@ -1528,6 +1564,7 @@
     "slack": false
   },
   "slurm": {
+    "clusters": 1,
     "default_time_seconds": 43200,
     "kill_wait_seconds": 120,
     "preempt_grace_seconds": 120,
@@ -1551,6 +1588,19 @@
       "title_not": [],
       "use": "GPU 유휴 잡",
       "why": "A noun in titles and sentences alike; \"GPU를 쓰지 않는 잡\" alone read as a CPU-only job. Its definition is kept once, in the user docs' GPU session rules (a GPU the job was allocated sat idle the whole time)."
+    },
+    {
+      "code": "UNRUNNABLE_JOB",
+      "id": "unrunnable_job",
+      "not": [
+        "실행(?:이)? ?불가능한 잡",
+        "실행(?:할|될) 수 없는 잡",
+        "돌 수 없는 잡"
+      ],
+      "scope": [],
+      "title_not": [],
+      "use": "실행 불가 잡",
+      "why": "A job Slurm judged no node can ever run as asked (BadConstraints at priority 0), in the word sq gives its reason (실행 불가); the rule cancels it without a DM."
     },
     {
       "not": [
@@ -2077,6 +2127,16 @@
       ],
       "use": "로그인 노드 잔여 프로세스",
       "why": "What people leave running on a login node and no longer use (a process after logout, an editor's server, an unattached tmux), which the rule ends; the title says where, as the compute node rules' do."
+    },
+    {
+      "not": [],
+      "scope": [],
+      "title_not": [
+        "로그인 노드 (?:부하|과다 사용) 프로그램",
+        "(?<!로그인 노드 )과부하 프로그램"
+      ],
+      "use": "로그인 노드 과부하 프로그램",
+      "why": "What a login node ends because it loads the scheduler or the shared storage (a loop of squeue, a du of a large tree); 잔여 프로세스 is what is no longer used."
     },
     {
       "not": [],

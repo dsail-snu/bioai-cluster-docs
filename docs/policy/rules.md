@@ -30,6 +30,7 @@
 | 잡 취소 | 할당받은 GPU 중 한 장이라도 일정 시간 미사용 | 실제로 쓸 만큼만 GPU 요청, 할당받은 GPU를 모두 사용 | [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](#gpu-idle) |
 | 잡 종료 | `--time` 초과 | 소요 시간에 맞게 `--time` 지정, 체크포인트 저장 | [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos) |
 | 잡 중단 후 큐로 복귀 | 상위 QoS 잡의 선점 | 체크포인트 저장 | [선점](../reference/slurm.md#preemption) |
+| 잡 취소 | 대기 중인 잡의 요청을 충족할 노드가 없음 | 파티션에 있는 자원만큼만 요청 | [<!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title -->](#unrunnable-job) |
 | 잡 취소 | 의존성 조건 충족 불가(선행 잡 실패 등) | 선행 잡의 성공 여부 확인 | [잡이 끝날 때](#job-end) |
 | 프로세스 종료 | 잡 밖에서 GPU 사용, 컴퓨팅 노드의 잡 밖에서 프로세스 실행 | 모든 계산은 잡 안에서 실행 | [잡 밖 GPU 프로세스](#gpu-outside-job), [잡 밖 프로세스](#process-outside-job) |
 | 컨테이너 삭제 | 컴퓨팅 노드의 잡 밖에서 컨테이너 실행 | 컨테이너는 잡 안에서 실행 | [잡 밖 컨테이너](#containers) |
@@ -37,6 +38,7 @@
 | 남은 프로세스 종료, 임시 파일 삭제 | 노드에서 내 마지막 잡 종료 | 보관할 결과는 잡 안에서 `/home`, `/data`에 저장 | [잡이 끝날 때](#job-end) |
 | 이미지 캐시 삭제 | 컴퓨팅 노드의 이미지 캐시 장기 미사용, 노드 디스크 부족 | 자주 쓰는 이미지는 파일로 저장 | [<!-- BEGIN GENERATED: rule:container-cache:title -->컨테이너 이미지 정리<!-- END GENERATED: rule:container-cache:title -->](#container-cache) |
 | CPU 속도 제한, 프로세스 종료 | 로그인 노드 한도 초과 | 무거운 계산은 `sbatch`로 제출 | [로그인 노드 한도](#login) |
+| 프로그램 종료 | 로그인 노드에서 Slurm 명령을 짧은 간격으로 계속 실행, 공유 스토리지에서 `du` 같은 용량 측정 실행 | `sq -i <초>`, `usage storage` 사용 | [로그인 노드 과부하 프로그램](#login-load) |
 | 파일 쓰기 거부 | 로그인 노드의 `/tmp`, `/var/tmp` 한도 초과 | 큰 임시 파일은 잡의 `/tmp`, `/data`에 저장 | [로그인 노드 한도](#login) |
 | 임시 파일 삭제 | 로그인 노드의 `/tmp`, `/var/tmp` 파일 장기 미사용, 마지막 접속 종료(`/dev/shm`) | 보관할 파일은 `/home`, `/data`에 저장 | [로그인 노드 한도](#login) |
 | 새 SSH 접속 차단 | 단시간에 새 SSH 접속 과다 | 한 접속에서 여러 명령 실행, 연결 재사용 | [SSH 접속 빈도](#ssh-rate) |
@@ -122,6 +124,12 @@ Slurm 잡 밖에서 GPU를 쓰는 것은 **금지**입니다. 발견하는 즉�
   `/tmp`와 `/dev/shm`의 내 파일과 공유 메모리도 삭제됩니다.
 - 선행 잡 실패 등으로 의존성(`--dependency`) 조건을 충족할 수 없으면 대기 중인 잡이 바로 취소됩니다.
 
+### <!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title --> { #unrunnable-job }
+
+<!-- BEGIN GENERATED: rule:unrunnable-job -->
+Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. 이런 잡은 **1시간** 뒤 자동으로 취소하며, 따로 알리지 않습니다. 요청을 바꿔 다시 제출하세요.
+<!-- END GENERATED: rule:unrunnable-job -->
+
 ### 규정 우회 행위 { #deception }
 
 아래 행위는 금지입니다. 발견하면 잡을 즉시 취소하고, 관리자 검토를 거쳐 이용을 영구히 제한합니다.
@@ -186,7 +194,7 @@ cloudflared, ngrok, VS Code Tunnel 같은 터널 프로그램은 **금지**입�
 ### 외부 접속 { #exposed-port }
 
 <!-- BEGIN GENERATED: policy:ports -->
-노트북이나 추론 서버에는 **SSH 포트 포워딩**으로 접속하세요. 혼자 쓰는 서버라면 `127.0.0.1`로 여세요. 다른 주소로 열면 클러스터의 다른 사용자도 접속할 수 있습니다.
+클러스터에서 연 포트에는 외부에서 접속할 수 없습니다. 노트북이나 추론 서버에는 **SSH 포트 포워딩**으로 접속하세요. 혼자 쓰는 서버라면 `127.0.0.1`로 여세요. 다른 주소로 열면 클러스터의 다른 사용자도 접속할 수 있습니다.
 <!-- END GENERATED: policy:ports -->
 
 Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md#jupyter)를 참고하세요.
@@ -236,6 +244,21 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 
 자동으로 종료합니다. 내 프로세스 중 정리 대상이 있는지는 `usage`로 확인하세요.
 <!-- END GENERATED: rule:login-leftovers -->
+
+### <!-- BEGIN GENERATED: rule:login-load:title -->로그인 노드 과부하 프로그램<!-- END GENERATED: rule:login-load:title --> { #login-load }
+
+<!-- BEGIN GENERATED: rule:login-load -->
+스케줄러와 파일 서버는 모든 사용자가 함께 씁니다. 로그인 노드에서 이 둘에 큰 부하를 주는 프로그램은 정리합니다.
+
+| 대상 | 기준 | 조치 | 대신 사용할 명령 |
+|---|---|---|---|
+| Slurm 명령(`squeue`, `sinfo`, `sacct` 등)을 계속 실행하는 프로그램 | 1분에 **20번** 이상, **10분** 동안 계속 | 자동 종료 | `sq -i <초>` |
+| 공유 스토리지에서 `du`, `ncdu`, `dust`처럼 폴더 크기를 재는 프로그램 | **1분** 이상 실행 | 자동 종료 | `usage storage` |
+
+자동으로 종료합니다.
+<!-- END GENERATED: rule:login-load -->
+
+최근에 종료된 프로그램은 <!-- BEGIN GENERATED: command:usage:actions -->`usage actions`<!-- END GENERATED: command:usage:actions -->로 확인합니다.
 
 ## <!-- BEGIN GENERATED: rule:disk:title -->스토리지 한도<!-- END GENERATED: rule:disk:title --> { #disk }
 

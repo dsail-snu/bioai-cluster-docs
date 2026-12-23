@@ -98,7 +98,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `-q`, `--qos` `QOS` | only these QoS |
 | `-n`, `--name` `NAMES` | only these job names |
 | `--queue` `WHICH` | the job list: mine (a job filter shows what it selects), all, or none (기본: `all`) |
-| `-a`, `--all` | everything: everyone's jobs (--queue all), USERS and every pool's nodes |
+| `-a`, `--all` | everything: everyone's jobs (--queue all), USERS, every pool's nodes, and after this cluster each other one its accounting database serves |
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 끔) |
 | `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 끔) |
