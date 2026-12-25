@@ -90,11 +90,14 @@ Host bioai
     User <아이디>
     Port <SSH 포트>
     IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
     ServerAliveInterval 60
     ControlMaster auto
     ControlPath ~/.ssh/cm-%C
     ControlPersist 10m
 ```
+
+`IdentityFile`에는 등록한 키의 개인키 파일을 적으세요. `IdentitiesOnly yes`는 그 키만 보내므로, 내 PC에 키가 여러 개 있어도 접속이 거부되지 않습니다.
 
 `ControlMaster`, `ControlPath`, `ControlPersist`는 이미 열린 접속을 다시 쓰는 설정입니다. 창을 더 열거나 `scp`를 실행해도 새로 로그인하지 않으므로 빠르고,
 아래의 접속 빈도 제한에도 걸리지 않습니다. 마지막 창을 닫아도 접속은 10분 동안 유지됩니다.

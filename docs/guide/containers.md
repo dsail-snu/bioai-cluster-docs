@@ -182,6 +182,7 @@ machine auth.docker.io login <Docker Hub 사용자명> password <Docker Hub 액�
 | 컨테이너 안에서 GPU가 안 보임 | GPU를 요청했는지 확인(`--gres=gpu:h100:4`). Apptainer는 `--nv`도 확인 |
 | 홈이 안 보임 | `--container-mounts=$HOME:$HOME` 또는 `--container-mount-home` 추가 |
 | `/data`가 안 보임 | `--container-mounts=/data/$USER:/data/$USER` 추가 |
+| 여러 노드를 쓰는 학습이 유난히 느림 | 이미지에 `rdma-core`(libibverbs)가 있어야 노드끼리 InfiniBand로 통신함. NGC 이미지에는 들어 있음. 없으면 이미지에 설치(Ubuntu: `apt-get install -y rdma-core`) |
 | 이미지 내려받기가 느림 | `.sqsh`나 `.sif`로 저장한 뒤 재사용 |
 | 내 명령 대신 다른 프로그램이 실행됨 | `--no-container-entrypoint`를 추가해 이미지의 ENTRYPOINT 끄기 |
 | 인증 오류(401, unauthorized) | 파일 경로(`~/.config/enroot/.credentials`), `machine` 주소, 파일 권한(`600`) 확인 |
