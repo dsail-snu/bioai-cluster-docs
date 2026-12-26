@@ -41,8 +41,8 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 mkdir -p logs && sbatch preprocess.sh
 ```
 
-- QoS는 `--time`으로 정해집니다. <!-- BEGIN GENERATED: qos:by-time -->하루 이하는 `short`, 7일 이하는 `medium`, 7일 초과는 `long`<!-- END GENERATED: qos:by-time -->이고, 짧은 잡일수록 먼저
-  시작합니다. `medium`과 `long` 잡은 더 짧은 QoS의 잡에 선점될 수 있으니 체크포인트를 저장해 두세요. -> [QoS](../reference/slurm.md#qos)
+- QoS는 `--time`으로 정해집니다. <!-- BEGIN GENERATED: qos:by-time -->하루 이하는 `high`, 7일 이하는 `medium`, 7일 초과는 `low`<!-- END GENERATED: qos:by-time -->이고, 짧은 잡일수록 먼저
+  시작합니다. `medium`과 `low` 잡은 단계가 더 높은 QoS의 잡에 선점될 수 있으니 체크포인트를 저장해 두세요. -> [QoS](../reference/slurm.md#qos)
 - 여러 노드를 쓰는 MPI 잡은 `--nodes`와 `--ntasks-per-node`를 지정하고 `srun`으로 실행하세요. -> [MPI 잡](#mpi)
 
 ## 한 노드의 GPU 여러 장으로 DDP 학습 { #ddp }
@@ -163,7 +163,7 @@ sbatch --dependency=afterok:$TRAIN eval.sh
 
 ## 체크포인트와 재시작 { #checkpoint }
 
-`low`, `medium`, `long` QoS의 잡은 [선점](../reference/slurm.md#preemption)되어 큐로 돌아갈 수 있고, 긴 학습은 실행 시간
+`low`와 `medium` QoS의 잡은 [선점](../reference/slurm.md#preemption)되어 큐로 돌아갈 수 있고, 긴 학습은 실행 시간
 한도를 넘기기도 합니다. 두 경우 모두 잡은 종료되기 전에 신호를 받습니다.
 
 | 상황 | 신호 | 큐로 되돌리는 방법 |

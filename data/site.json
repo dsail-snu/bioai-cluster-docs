@@ -978,9 +978,9 @@
       "nodes": 20,
       "preemptible": null,
       "qos": [
-        "long",
+        "low",
         "medium",
-        "short"
+        "high"
       ],
       "tier": 1
     },
@@ -1100,27 +1100,15 @@
         "first": false,
         "max_seconds": null
       },
-      "gpu_default": false,
-      "max_cpus_per_person": 1024,
-      "max_wall_seconds": 2592000,
-      "name": "long",
-      "own": false,
-      "partitions": [
-        "cpu"
-      ],
-      "preempt": [],
-      "running_per_person": null,
-      "shares_license": [],
-      "tier": 1
-    },
-    {
-      "by_time": null,
+      "cpus_of_cpu_jobs": true,
       "gpu_default": true,
-      "max_cpus_per_person": null,
-      "max_wall_seconds": 86400,
+      "max_cpus_per_person": 1024,
+      "max_gpu_seconds": 86400,
+      "max_wall_seconds": 2592000,
       "name": "low",
       "own": false,
       "partitions": [
+        "cpu",
         "h100x8",
         "h100x4",
         "h200"
@@ -1135,8 +1123,10 @@
         "first": false,
         "max_seconds": 604800
       },
+      "cpus_of_cpu_jobs": false,
       "gpu_default": false,
       "max_cpus_per_person": 512,
+      "max_gpu_seconds": null,
       "max_wall_seconds": 604800,
       "name": "medium",
       "own": false,
@@ -1144,32 +1134,10 @@
         "cpu"
       ],
       "preempt": [
-        "long"
+        "low"
       ],
       "running_per_person": null,
       "shares_license": [],
-      "tier": 2
-    },
-    {
-      "by_time": null,
-      "gpu_default": false,
-      "max_cpus_per_person": null,
-      "max_wall_seconds": 86400,
-      "name": "high",
-      "own": false,
-      "partitions": [
-        "h100x8",
-        "h100x4",
-        "h200"
-      ],
-      "preempt": [
-        "low"
-      ],
-      "running_per_person": 1,
-      "shares_license": [
-        "high",
-        "steinegger"
-      ],
       "tier": 2
     },
     {
@@ -1177,26 +1145,36 @@
         "first": true,
         "max_seconds": 86400
       },
+      "cpus_of_cpu_jobs": true,
       "gpu_default": false,
       "max_cpus_per_person": 256,
+      "max_gpu_seconds": 86400,
       "max_wall_seconds": 86400,
-      "name": "short",
+      "name": "high",
       "own": false,
       "partitions": [
-        "cpu"
+        "cpu",
+        "h100x8",
+        "h100x4",
+        "h200"
       ],
       "preempt": [
-        "long",
+        "low",
         "medium"
       ],
-      "running_per_person": null,
-      "shares_license": [],
+      "running_per_person": 1,
+      "shares_license": [
+        "high",
+        "steinegger"
+      ],
       "tier": 3
     },
     {
       "by_time": null,
+      "cpus_of_cpu_jobs": false,
       "gpu_default": false,
       "max_cpus_per_person": null,
+      "max_gpu_seconds": null,
       "max_wall_seconds": 604800,
       "name": "steinegger",
       "own": true,
@@ -1211,7 +1189,7 @@
         "high",
         "steinegger"
       ],
-      "tier": 3
+      "tier": 4
     }
   ],
   "quota": {

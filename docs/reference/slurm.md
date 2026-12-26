@@ -229,7 +229,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 <!-- BEGIN GENERATED: partitions:table -->
 | 파티션 | 최대 실행 시간 | 노드 | 노드당 GPU | 사용 가능한 QoS |
 |---|---|---|---|---|
-| `cpu` (기본) | 30일 | 20대 | - | `long`, `medium`, `short` |
+| `cpu` (기본) | 30일 | 20대 | - | `low`, `medium`, `high` |
 | `h100x8` | 하루 | 2대 | 8개만 | `low`, `high` |
 | `h100x4` | 하루 | 5대 | 4개만 | `low`, `high` |
 | `h200` | 하루 | 1대 | 4개, 8개만 | `low`, `high`, `steinegger` |
@@ -247,20 +247,19 @@ QoS(Quality of Service)는 잡의 우선순위 단계, 최대 실행 시간, 사
 <!-- BEGIN GENERATED: qos:table -->
 | QoS | 파티션 | 단계 | 선점하는 QoS | 최대 실행 시간 | 사용자당 CPU | 사용자당 동시 실행 잡 | 대상 잡 |
 |---|---|---|---|---|---|---|---|
-| `long` | `cpu` | 1 | 없음 | 30일 | 1,024개 | - | `--time`이 7일보다 긴 CPU 잡 |
-| `low` | `h100x8`, `h100x4`, `h200` | 1 | 없음 | 하루 | - | - | GPU 파티션에서 `--qos`를 지정하지 않은 잡 |
-| `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
-| `high` | `h100x8`, `h100x4`, `h200` | 2 | `low` | 하루 | - | `high`, `steinegger` 합산 1개 | `--qos=high` 옵션을 지정한 잡 |
-| `short` | `cpu` | 3 | `long`, `medium` | 하루 | 256개 | - | `--time`이 하루 이하인 CPU 잡 (`--time`을 지정하지 않은 잡 포함) |
-| `steinegger` | `h200` | 3 | `low` | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
+| `low` | `cpu`, `h100x8`, `h100x4`, `h200` | 1 | 없음 | CPU 잡 30일, GPU 잡 하루 | 1,024개 (CPU 잡만 집계) | - | `--time`이 7일보다 긴 CPU 잡, GPU 파티션에서 `--qos`를 지정하지 않은 잡 |
+| `medium` | `cpu` | 2 | `low` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
+| `high` | `cpu`, `h100x8`, `h100x4`, `h200` | 3 | `low`, `medium` | 하루 | 256개 (CPU 잡만 집계) | `high`, `steinegger` 합산 1개 (GPU 잡만 집계) | `--time`이 하루 이하인 CPU 잡 (`--time`을 지정하지 않은 잡 포함), `--qos=high` 옵션을 지정한 GPU 잡 |
+| `steinegger` | `h200` | 4 | `low` | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
 <!-- END GENERATED: qos:table -->
 
 - **단계**: 단계가 높은 잡이 먼저 시작합니다. 단계가 같으면 최근 사용량이 적은 사용자의 잡이 먼저 시작합니다. -> [우선순위](#priority)
 - **선점**: 자원이 부족하면 잡이 표의 '선점하는 QoS' 열에 있는 QoS의 잡을 중단시키고 먼저 시작합니다. -> [선점](#preemption)
-- **CPU 잡**: 최대 실행 시간이 짧은 QoS일수록 단계가 높고, 사용자당 CPU 한도는 낮습니다.
-- **실행 자원 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다.
+- **CPU 잡**: `--time`이 짧을수록 단계가 높은 QoS로 실행되고, 사용자당 CPU 한도는 낮습니다.
+- **GPU 잡**: `--qos`를 지정하지 않으면 `low`로 실행됩니다. GPU 잡이 쓰는 CPU는 사용자당 CPU 한도에 포함되지 않습니다.
+- **실행 자원 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다(`medium`은 `QOSMaxCpuPerUserLimit`).
 - **`steinegger`**: `h200`에서 `high`보다 먼저 시작합니다. 실행 중인 `high` 잡은 선점하지 않습니다. 노드당 GPU를 1, 2, 4, 8장 요청할 수 있습니다. 최대 실행 시간은 파티션 대신 QoS 표의 값이 적용됩니다.
-- **한도를 초과하는 요청**: 잡 하나의 요청이 QoS 한도를 초과하면 제출이 거부됩니다(예: `--qos=short --time=3-00:00:00`).
+- **한도를 초과하는 요청**: 잡 하나의 요청이 QoS 한도를 초과하면 제출이 거부됩니다(예: `--qos=high --time=3-00:00:00`).
 
 내가 쓸 수 있는 QoS와 한도는 `qos`로, 한도별로 지금 쓰고 있는 자원은 `usage submit`으로 확인하세요.
 
@@ -331,10 +330,10 @@ sshare -U                # 내 fairshare 점수
 
 ### QoS별 선점 관계 { #누가-누구를-선점하나 }
 
-- **CPU 잡**: `short`는 `medium`과 `long`을, `medium`은 `long`을 선점합니다.
-- **GPU 잡**: `high`와 `steinegger`는 `low`를 선점합니다. `high`와 `steinegger` 잡은 선점되지 않습니다.
+- **CPU 노드**: `high`는 `medium`과 `low`를, `medium`은 `low`를 선점합니다.
+- **GPU 노드**: `high`와 `steinegger`는 `low`를 선점합니다. `high`와 `steinegger` 잡은 선점되지 않습니다.
 
-선점될 수 있는 잡(`medium`, `long`, `low`)은 체크포인트를 저장하도록 작성하세요. 전체 선점 관계는 [QoS](#qos) 표에 있습니다.
+선점될 수 있는 잡(`low`, `medium`)은 체크포인트를 저장하도록 작성하세요. 전체 선점 관계는 [QoS](#qos) 표에 있습니다.
 
 ### 선점 과정 { #선점되면-일어나는-일 }
 
@@ -379,7 +378,7 @@ GPU 잡에는 **GPU 종류와 노드당 GPU 수만** 지정하세요. 파티션,
 | `--gres=gpu:h100:8 --qos=high` | `h100x8` | `high` |
 | `--gres=gpu:h200:4`, `--gres=gpu:h200:8` | `h200` | `low` |
 | `--gres=gpu:h200:2 --qos=steinegger` | `h200` | `steinegger` |
-| GPU 없이 `--cpus-per-task=8` | `cpu` | `--time`에 따라 `short`, `medium`, `long` |
+| GPU 없이 `--cpus-per-task=8` | `cpu` | `--time`에 따라 `high`, `medium`, `low` |
 | GPU 없이 `--partition=h100x4 --cpus-per-task=8` | `h100x4` | `low` |
 
 허용되지 않은 수를 요청하면 제출이 거부되고, 요청 가능한 수가 표시됩니다.

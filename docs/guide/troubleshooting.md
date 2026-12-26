@@ -79,7 +79,7 @@ SSH 키를 등록했다면 비밀번호 없이 계속 접속할 수 있습니다
 |------|-----|------|
 | `Resources` | 요청한 자원이 아직 부족함 | 기다리면 시작. `--time`을 줄이면 빈 자리에서 먼저 시작 가능 |
 | `Priority` | 우선순위가 더 높은 잡이 있음 | 기다리면 시작. `--time`을 실제 걸리는 시간에 가깝게 줄이면 더 빨리 시작 가능 |
-| `QOSMaxLicensePerUser` | `high`나 `steinegger` 잡이 이미 실행 중(사용자당 동시 1개) | 앞의 잡이 끝나면 시작. 급하지 않으면 `--qos`를 빼고 `low`로 제출 |
+| `QOSMaxLicensePerUser` | GPU 잡: `high`나 `steinegger` 잡이 이미 실행 중(사용자당 동시 1개). CPU 잡: 내 CPU 잡이 쓰는 CPU가 QoS의 사용자당 한도에 도달 | 앞의 잡이 끝나면 시작. 급하지 않은 GPU 잡은 `--qos`를 빼고 `low`로 제출 |
 | `AssocMaxJobsLimit` | 동시 실행 잡 수가 계정 한도에 도달 | 내 다른 잡이 끝나면 시작. 한도는 `sacctmgr show assoc user=$USER format=Account,MaxJobs`로 확인 |
 | `QOSMaxCpuPerUserLimit` 등 `QOSMax*PerUser` | 내 잡이 쓰는 자원이 QoS의 사용자당 한도에 도달 | 내 다른 잡이 끝나면 시작. 한도는 `qos`, 내 잡이 쓰는 자원은 `sq -m`으로 확인 |
 | `QOSMax*PerJob`, `QOSMin*` | 요청이 QoS의 잡당 허용 범위를 벗어남 | 기다려도 시작하지 않음. 잡을 취소하고 요청을 고쳐 다시 제출 |
@@ -138,7 +138,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### `Job violates accounting/QOS policy`: 잡 하나가 QoS 한도를 초과할 때
 
-- **원인**: 제출 잡 수가 한도 안이라면 잡 하나의 요청이 QoS 한도를 초과했습니다. 예를 들어 `--qos=short`에 하루보다 긴
+- **원인**: 제출 잡 수가 한도 안이라면 잡 하나의 요청이 QoS 한도를 초과했습니다. 예를 들어 CPU 잡의 `--qos=high`에 하루보다 긴
   `--time`을 적거나, 사용자당 CPU 한도보다 많은 CPU를 요청한 경우입니다.
 - **해결**: 요청을 한도 안으로 줄이세요. `--qos`를 빼고 제출하면 `--time`에 맞는 QoS가 자동으로 정해집니다.
 
@@ -155,7 +155,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### `Invalid qos specification`
 
-- **원인**: 내가 쓸 수 없거나 파티션이 허용하지 않는 QoS를 지정했습니다(예: `h100x4`에 `steinegger`, `cpu`에 `low`).
+- **원인**: 내가 쓸 수 없거나 파티션이 허용하지 않는 QoS를 지정했습니다(예: `h100x4`나 `cpu`에 `steinegger`).
 - **해결**: 보통은 `--qos`를 빼고 제출하면 됩니다. 내 QoS는 `qos -m`으로, 파티션마다 쓸 수 있는 QoS는 [QoS](../reference/slurm.md#qos) 표에서 확인하세요.
 
 ### 메모리나 CPU 옵션이 거부되거나 무시돼요 { #메모리나-cpu-옵션이-거절되거나-무시돼요 }
@@ -185,7 +185,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요 { #requeue }
 
-실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: `low` 잡은 `high`나 `steinegger` 잡에, `long` 잡은 `short` 잡에 선점됨).
+실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: GPU 노드의 `low` 잡은 `high`나 `steinegger` 잡에, CPU 노드의 `low` 잡은 `medium`이나 `high` 잡에 선점됨).
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED면 선점 (-D: 이전 실행 기록까지 표시)
