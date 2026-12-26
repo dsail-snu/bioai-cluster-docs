@@ -164,6 +164,7 @@ htop                    # CPU, 메모리
 배너를 다시 보려면 로그인 노드에서 `cat /etc/motd.d/*`를 실행하세요. -> [로그인 배너](../start/connect.md#banner)
 
 <!-- BEGIN GENERATED: service:dashboards -->
+- **Cluster > Cluster overview**: 클러스터 전체를 한 화면에: 호스트, 열린 알림, GPU 할당률과 사용률, 잡, 디스크 사용률.
 - **Nodes > GPU node**: GPU 노드 한 대의 GPU(사용률, 메모리, 온도, 전력), CPU, 메모리, 디스크, 네트워크. 노드는 위쪽의 **hostname**에서 선택합니다.
 - **Nodes > Node details**: 모든 호스트의 자세한 수치(CPU, 메모리, 디스크, 네트워크). 호스트는 위쪽의 **nodename**에서 선택합니다.
 - **Slurm > Slurm scheduler**: 클러스터 전체의 노드 상태, 사용 중인 CPU와 GPU, 실행 중인 잡과 대기 중인 잡.

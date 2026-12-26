@@ -1,6 +1,11 @@
 {
   "bot": {},
-  "chat": {},
+  "chat": {
+    "kept": [
+      "admin",
+      "status"
+    ]
+  },
   "commands": {
     "qos": {
       "options": [
@@ -233,7 +238,30 @@
           "flags": [
             "--group"
           ],
-          "help": "pending jobs above running ones (--no-group: job ID order)",
+          "help": "pending jobs above running ones, each by pool, then by node and GPU or by priority (--no-group: job ID order)",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "--start"
+          ],
+          "help": "only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first",
+          "metavar": ""
+        },
+        {
+          "flags": [
+            "-S",
+            "--sort"
+          ],
+          "help": "the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start)",
+          "metavar": "COLUMNS"
+        },
+        {
+          "flags": [
+            "-r",
+            "--array"
+          ],
+          "help": "each waiting task of a job array on a line of its own",
           "metavar": ""
         },
         {
@@ -250,6 +278,14 @@
           ],
           "help": "the nodes of pools without GPUs, not only their totals",
           "metavar": ""
+        },
+        {
+          "default": "nodes",
+          "flags": [
+            "--pool-order"
+          ],
+          "help": "the pools by their GPUs (gpus: the newest type first, those without any last) or by their nodes' numbers (nodes)",
+          "metavar": "BY"
         },
         {
           "default": "grouped",
@@ -365,6 +401,14 @@
           ],
           "help": "someone else's figures instead of yours",
           "metavar": "NAME"
+        },
+        {
+          "flags": [
+            "-a",
+            "--all"
+          ],
+          "help": "every rule on a line of its own, those with nothing of yours too",
+          "metavar": ""
         },
         {
           "flags": [
@@ -859,7 +903,7 @@
       ],
       "summary": "where you stand against every rule that warns, limits or cancels",
       "summary_ko": "모든 규칙과 한도별 내 현황",
-      "usage": "usage [gpu|storage|io|submit|login-node] [OPTIONS]"
+      "usage": "usage [gpu|storage|io|submit|login-node|actions] [OPTIONS]"
     }
   },
   "commands_retired": {
@@ -895,7 +939,9 @@
       "name": "UV_CACHE_DIR"
     }
   ],
-  "events": {},
+  "events": {
+    "maintenance": "status"
+  },
   "login": {
     "cpus": 16,
     "memory_gib": 32,
@@ -987,9 +1033,9 @@
       "nodes": 1,
       "preemptible": null,
       "qos": [
-        "steinegger",
         "high",
-        "low"
+        "low",
+        "steinegger"
       ],
       "tier": 1
     }
@@ -1037,6 +1083,7 @@
       "people": 5,
       "per_team": 1
     },
+    "quota_increase": {},
     "running_limits": true,
     "stale_days": 60,
     "strict_gpu_type": false,
@@ -1106,23 +1153,6 @@
     },
     {
       "by_time": null,
-      "gpu_default": true,
-      "max_cpus_per_person": null,
-      "max_wall_seconds": 86400,
-      "name": "low",
-      "own": false,
-      "partitions": [
-        "h100x8",
-        "h100x4",
-        "h200"
-      ],
-      "preempt": [],
-      "running_per_person": null,
-      "shares_license": [],
-      "tier": 1
-    },
-    {
-      "by_time": null,
       "gpu_default": false,
       "max_cpus_per_person": null,
       "max_wall_seconds": 86400,
@@ -1142,6 +1172,23 @@
         "steinegger"
       ],
       "tier": 2
+    },
+    {
+      "by_time": null,
+      "gpu_default": true,
+      "max_cpus_per_person": null,
+      "max_wall_seconds": 86400,
+      "name": "low",
+      "own": false,
+      "partitions": [
+        "h100x8",
+        "h100x4",
+        "h200"
+      ],
+      "preempt": [],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 1
     },
     {
       "by_time": null,
@@ -1180,8 +1227,18 @@
       "inode_warn": 22500000
     }
   },
-  "report_titles": {},
-  "reports": {},
+  "report_titles": {
+    "disk": "Storage usage",
+    "monthly": "Monthly GPU usage",
+    "usage": "GPU usage",
+    "weekly": "Weekly GPU usage"
+  },
+  "reports": {
+    "disk": "*-*-* 09:00:00",
+    "monthly": "*-*-01 09:00:00",
+    "usage": "hourly",
+    "weekly": "Mon *-*-* 09:00:00"
+  },
   "rules": [
     {
       "action": "cancel",
@@ -1190,7 +1247,7 @@
       "check": "usage gpu",
       "id": "gpu-idle",
       "title": "GPU 유휴 잡",
-      "title_en": "Jobs leaving GPUs idle",
+      "title_en": "Idle GPU jobs",
       "values": {
         "cluster_cancel_idle_gpus": "enforce",
         "slurm_usage_report_idle_hours": 2,
@@ -1231,7 +1288,7 @@
       "check": "usage io",
       "id": "io-heavy",
       "title": "공유 스토리지 I/O 과다 점유",
-      "title_en": "Shared storage I/O hogging",
+      "title_en": "Shared storage I/O",
       "values": {
         "io_cancel_spared_share": 0.08,
         "io_mounts": [],
@@ -1292,7 +1349,7 @@
       "check": "usage",
       "id": "container-outside-slurm",
       "title": "컴퓨팅 노드의 Slurm 잡 밖 컨테이너",
-      "title_en": "Containers outside Slurm jobs on compute nodes",
+      "title_en": "Containers outside jobs",
       "values": {
         "cluster_remove_containers": "enforce"
       }
@@ -1353,7 +1410,7 @@
       "check": "usage",
       "id": "gpu-outside-job",
       "title": "Slurm 잡 밖 GPU 프로세스",
-      "title_en": "GPU processes outside Slurm jobs",
+      "title_en": "GPU processes outside jobs",
       "values": {
         "cluster_end_gpu_processes": "enforce"
       }
@@ -1369,7 +1426,7 @@
       "check": "usage",
       "id": "process-outside-job",
       "title": "컴퓨팅 노드의 Slurm 잡 밖 프로세스",
-      "title_en": "Processes outside Slurm jobs on compute nodes",
+      "title_en": "Processes outside jobs",
       "values": {
         "cluster_end_processes_outside_jobs": "enforce"
       }
@@ -1385,7 +1442,7 @@
       "check": "usage",
       "id": "login-leftovers",
       "title": "로그인 노드 잔여 프로세스",
-      "title_en": "Leftover processes on login nodes",
+      "title_en": "Leftover processes",
       "values": {
         "login_leftovers_cpu_percent": 1,
         "login_leftovers_former_mode": "enforce",
@@ -1414,9 +1471,9 @@
       "title": "로그인 노드 과부하 프로그램",
       "title_en": "Programs overloading shared services",
       "values": {
+        "login_load_ask_seconds": 2,
         "login_load_polling_minutes": 10,
         "login_load_polling_mode": "enforce",
-        "login_load_polling_per_minute": 20,
         "login_load_tree_size_mode": "enforce",
         "login_load_tree_size_seconds": 60
       }
@@ -1439,7 +1496,7 @@
       "check": "usage",
       "id": "outbound-connections",
       "title": "외부 새 접속 빈도",
-      "title_en": "Outbound connection rate",
+      "title_en": "New outbound connections",
       "values": {
         "egress_policy_connection_burst": 30,
         "egress_policy_connection_rate": "20/minute",
@@ -1521,6 +1578,11 @@
       "account"
     ],
     "dashboards": [
+      {
+        "folder": "Cluster",
+        "title": "Cluster overview",
+        "uid": "cluster-overview"
+      },
       {
         "folder": "Nodes",
         "title": "GPU node",
@@ -1625,12 +1687,12 @@
     },
     {
       "not": [
-        "(?i:\\bidle[- ](?:GPU )?(?:jobs?|rule)\\b)"
+        "(?i:\\bidle[- ](?:jobs?|rule)\\b)"
       ],
       "scope": [],
       "title_not": [],
-      "use": "a job leaving its GPUs idle",
-      "why": "The English for the same job, as plain as the Korean."
+      "use": "a job leaving its GPUs idle (idle GPU job, in a title or a count)",
+      "why": "The English for the same job; \"idle job\" alone reads as one that does nothing at all."
     },
     {
       "not": [
@@ -1846,7 +1908,6 @@
       "why": "A shared folder's owners were 관리자, the cluster administrators' word, so \"관리자가 승인합니다\" meant two people."
     },
     {
-      "code": "DOWN_TITLE",
       "not": [
         "쓸 수 없는 노드",
         "사용 불가(?:능한)? 노드",
@@ -2249,7 +2310,6 @@
       "why": "What acts on a person is the end date of their account, not a period; 소속 reads as a lab or team, which some clusters' people do not belong to."
     },
     {
-      "code": "DAY_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2259,7 +2319,6 @@
       "why": "The GPU status message, the day's one message and its summary; \"일간\" read as an old message."
     },
     {
-      "code": "WEEK_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2270,7 +2329,6 @@
       "why": "The weekly summary's card, one fixed name in Slack and the docs; its period goes in the header's date."
     },
     {
-      "code": "MONTH_TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2281,17 +2339,6 @@
       "why": "The monthly summary's card (the last calendar month, its month in the header's date), named as the weekly one."
     },
     {
-      "code": "KINDS_TITLE",
-      "not": [],
-      "scope": [],
-      "title_not": [
-        "GPU (?:타입|유형|모델)별"
-      ],
-      "use": "GPU 종류별 QoS별 사용량",
-      "why": "The GPU status messages' table of GPU-hours by the GPU's type and the job's QoS."
-    },
-    {
-      "code": "TITLE",
       "not": [],
       "scope": [],
       "title_not": [
@@ -2301,7 +2348,6 @@
       "why": "The daily storage status message. 스토리지 사용량 is the amount a person or a place uses, the message is the status of them all."
     },
     {
-      "code": "PAST_TITLE",
       "not": [
         "경고 수준을 넘은 사용량",
         "경고 수준을 넘은 (?:사람|사용자)",
@@ -2313,7 +2359,6 @@
       "why": "A part of the disk card, naming the people it lists (one title rule \"[qualifier] [subject]\", cluster_tools.cards.TITLES)."
     },
     {
-      "code": "PROJECTS_TITLE",
       "not": [
         "경고 수준을 넘은 프로젝트"
       ],
@@ -2332,7 +2377,6 @@
       "why": "A filesystem near full, as a title (on \"가득 차 가는 공간\"); the disk card's part of it was retired 2026-12-01."
     },
     {
-      "code": "CLEANUP_TITLE",
       "not": [
         "정리하면 좋을 폴더"
       ],
@@ -2342,7 +2386,6 @@
       "why": "The folders unused past the stale period, largest and oldest first."
     },
     {
-      "code": "OTHERS_TITLE",
       "not": [
         "명부에 없는 계정",
         "명부 외 계정"
