@@ -22,7 +22,7 @@
             "-a",
             "--all"
           ],
-          "help": "include QoS held by no user (Slurm's built-in normal)",
+          "help": "include QoS held by no user",
           "metavar": ""
         },
         {
@@ -238,7 +238,7 @@
           "flags": [
             "--group"
           ],
-          "help": "pending jobs above running ones, each by pool, then by node and GPU or by priority (--no-group: job ID order)",
+          "help": "pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order)",
           "metavar": ""
         },
         {
@@ -280,11 +280,11 @@
           "metavar": ""
         },
         {
-          "default": "nodes",
+          "default": "gpus",
           "flags": [
             "--pool-order"
           ],
-          "help": "the pools by their GPUs (gpus: the newest type first, those without any last) or by their nodes' numbers (nodes)",
+          "help": "the pools without GPUs, then the others by their GPUs (gpus: the oldest generation first) or by their nodes' numbers (nodes)",
           "metavar": "BY"
         },
         {
@@ -978,9 +978,9 @@
       "nodes": 20,
       "preemptible": null,
       "qos": [
-        "short",
+        "long",
         "medium",
-        "long"
+        "short"
       ],
       "tier": 1
     },
@@ -997,8 +997,8 @@
       "nodes": 2,
       "preemptible": null,
       "qos": [
-        "high",
-        "low"
+        "low",
+        "high"
       ],
       "tier": 1
     },
@@ -1015,8 +1015,8 @@
       "nodes": 5,
       "preemptible": null,
       "qos": [
-        "high",
-        "low"
+        "low",
+        "high"
       ],
       "tier": 1
     },
@@ -1033,8 +1033,8 @@
       "nodes": 1,
       "preemptible": null,
       "qos": [
-        "high",
         "low",
+        "high",
         "steinegger"
       ],
       "tier": 1
@@ -1049,6 +1049,9 @@
   "policy": {
     "accounting_known": true,
     "actions_days": 7,
+    "cpu_jobs_on_gpu_nodes": [
+      16
+    ],
     "cpu_jobs_use_default_memory": true,
     "force_gpu_partition": false,
     "gpu_jobs_use_defaults": true,
@@ -1094,24 +1097,38 @@
   "qos": [
     {
       "by_time": {
-        "first": true,
-        "max_seconds": 86400
+        "first": false,
+        "max_seconds": null
       },
       "gpu_default": false,
-      "max_cpus_per_person": 256,
-      "max_wall_seconds": 86400,
-      "name": "short",
+      "max_cpus_per_person": 1024,
+      "max_wall_seconds": 2592000,
+      "name": "long",
       "own": false,
       "partitions": [
         "cpu"
       ],
-      "preempt": [
-        "medium",
-        "long"
-      ],
+      "preempt": [],
       "running_per_person": null,
       "shares_license": [],
-      "tier": 3
+      "tier": 1
+    },
+    {
+      "by_time": null,
+      "gpu_default": true,
+      "max_cpus_per_person": null,
+      "max_wall_seconds": 86400,
+      "name": "low",
+      "own": false,
+      "partitions": [
+        "h100x8",
+        "h100x4",
+        "h200"
+      ],
+      "preempt": [],
+      "running_per_person": null,
+      "shares_license": [],
+      "tier": 1
     },
     {
       "by_time": {
@@ -1132,24 +1149,6 @@
       "running_per_person": null,
       "shares_license": [],
       "tier": 2
-    },
-    {
-      "by_time": {
-        "first": false,
-        "max_seconds": null
-      },
-      "gpu_default": false,
-      "max_cpus_per_person": 1024,
-      "max_wall_seconds": 2592000,
-      "name": "long",
-      "own": false,
-      "partitions": [
-        "cpu"
-      ],
-      "preempt": [],
-      "running_per_person": null,
-      "shares_license": [],
-      "tier": 1
     },
     {
       "by_time": null,
@@ -1174,21 +1173,25 @@
       "tier": 2
     },
     {
-      "by_time": null,
-      "gpu_default": true,
-      "max_cpus_per_person": null,
+      "by_time": {
+        "first": true,
+        "max_seconds": 86400
+      },
+      "gpu_default": false,
+      "max_cpus_per_person": 256,
       "max_wall_seconds": 86400,
-      "name": "low",
+      "name": "short",
       "own": false,
       "partitions": [
-        "h100x8",
-        "h100x4",
-        "h200"
+        "cpu"
       ],
-      "preempt": [],
+      "preempt": [
+        "long",
+        "medium"
+      ],
       "running_per_person": null,
       "shares_license": [],
-      "tier": 1
+      "tier": 3
     },
     {
       "by_time": null,
@@ -1228,9 +1231,9 @@
     }
   },
   "report_titles": {
-    "disk": "Storage usage",
+    "disk": "Daily storage usage",
     "monthly": "Monthly GPU usage",
-    "usage": "GPU usage",
+    "usage": "Daily GPU usage",
     "weekly": "Weekly GPU usage"
   },
   "reports": {

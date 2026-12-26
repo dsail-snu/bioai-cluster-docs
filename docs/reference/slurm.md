@@ -73,7 +73,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | 옵션 | 설명 |
 |---|---|
 | `-m`, `--me` | only the QoS you may submit against |
-| `-a`, `--all` | include QoS held by no user (Slurm's built-in normal) |
+| `-a`, `--all` | include QoS held by no user |
 | `-u`, `--user` `NAME` | answer for someone else instead of you |
 | `--usage` | the live usage figures (--no-usage skips the job list) |
 | `--json` | the model as JSON, for scripts (ignores $QOS_OPTIONS) |
@@ -105,13 +105,13 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
-| `--group` | pending jobs above running ones, each by pool, then by node and GPU or by priority (--no-group: job ID order) |
+| `--group` | pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order) |
 | `--start` | only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first |
 | `-S`, `--sort` `COLUMNS` | the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start) |
 | `-r`, `--array` | each waiting task of a job array on a line of its own |
 | `--split` | break each pool into the partitions it is split across |
 | `--cpu-nodes` | the nodes of pools without GPUs, not only their totals (기본: 끔) |
-| `--pool-order` `BY` | the pools by their GPUs (gpus: the newest type first, those without any last) or by their nodes' numbers (nodes) (기본: `nodes`) |
+| `--pool-order` `BY` | the pools without GPUs, then the others by their GPUs (gpus: the oldest generation first) or by their nodes' numbers (nodes) (기본: `gpus`) |
 | `--view` `WHICH` | the resource table: grouped (pools, their nodes), partitions, nodes or gpus (기본: `grouped`) |
 | `-P`, `--partitions` | pool totals only (--view partitions) |
 | `-N`, `--nodes`, `--show-nodes` | a flat node list, as in sinfo -N (--view nodes) |
@@ -229,10 +229,10 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 <!-- BEGIN GENERATED: partitions:table -->
 | 파티션 | 최대 실행 시간 | 노드 | 노드당 GPU | 사용 가능한 QoS |
 |---|---|---|---|---|
-| `cpu` (기본) | 30일 | 20대 | - | `short`, `medium`, `long` |
-| `h100x8` | 하루 | 2대 | 8개만 | `high`, `low` |
-| `h100x4` | 하루 | 5대 | 4개만 | `high`, `low` |
-| `h200` | 하루 | 1대 | 4개, 8개만 | `high`, `low`, `steinegger` |
+| `cpu` (기본) | 30일 | 20대 | - | `long`, `medium`, `short` |
+| `h100x8` | 하루 | 2대 | 8개만 | `low`, `high` |
+| `h100x4` | 하루 | 5대 | 4개만 | `low`, `high` |
+| `h200` | 하루 | 1대 | 4개, 8개만 | `low`, `high`, `steinegger` |
 <!-- END GENERATED: partitions:table -->
 
 - **파티션 지정**: 보통은 지정하지 않아도 됩니다. CPU 잡은 `cpu`로, GPU 잡은 GPU 종류와 수에 맞는 파티션으로 자동 제출됩니다.
@@ -247,11 +247,11 @@ QoS(Quality of Service)는 잡의 우선순위 단계, 최대 실행 시간, 사
 <!-- BEGIN GENERATED: qos:table -->
 | QoS | 파티션 | 단계 | 선점하는 QoS | 최대 실행 시간 | 사용자당 CPU | 사용자당 동시 실행 잡 | 대상 잡 |
 |---|---|---|---|---|---|---|---|
-| `short` | `cpu` | 3 | `medium`, `long` | 하루 | 256개 | - | `--time`이 하루 이하인 CPU 잡 (`--time`을 지정하지 않은 잡 포함) |
-| `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
 | `long` | `cpu` | 1 | 없음 | 30일 | 1,024개 | - | `--time`이 7일보다 긴 CPU 잡 |
-| `high` | `h100x8`, `h100x4`, `h200` | 2 | `low` | 하루 | - | `high`, `steinegger` 합산 1개 | `--qos=high` 옵션을 지정한 잡 |
 | `low` | `h100x8`, `h100x4`, `h200` | 1 | 없음 | 하루 | - | - | GPU 파티션에서 `--qos`를 지정하지 않은 잡 |
+| `medium` | `cpu` | 2 | `long` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
+| `high` | `h100x8`, `h100x4`, `h200` | 2 | `low` | 하루 | - | `high`, `steinegger` 합산 1개 | `--qos=high` 옵션을 지정한 잡 |
+| `short` | `cpu` | 3 | `long`, `medium` | 하루 | 256개 | - | `--time`이 하루 이하인 CPU 잡 (`--time`을 지정하지 않은 잡 포함) |
 | `steinegger` | `h200` | 3 | `low` | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
 <!-- END GENERATED: qos:table -->
 
@@ -359,8 +359,8 @@ GPU 잡에는 **GPU 종류와 노드당 GPU 수만** 지정하세요. 파티션,
 ### 파티션별 노드당 GPU 수 { #gpu-counts }
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
-- `h100x4`: 4
 - `h100x8`: 8
+- `h100x4`: 4
 - `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 

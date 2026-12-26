@@ -44,8 +44,8 @@ srun python align.py --threads "$SLURM_CPUS_PER_TASK"
 GPU 종류와 수만 지정하면 파티션은 자동으로 정해집니다. 노드당 GPU 수는 파티션별로 아래에 있는 수만 요청할 수 있습니다.
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
-- `h100x4`: 4
 - `h100x8`: 8
+- `h100x4`: 4
 - `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 
@@ -70,8 +70,11 @@ srun python train.py
 
 ## 4. GPU 노드에서 CPU만 쓰는 잡 { #cpu-on-gpu }
 
-GPU 노드에도 CPU만 쓰는 잡을 제출할 수 있습니다. 다만 GPU 잡 몫으로 예약된 CPU는 쓸 수 없어서, 노드마다 쓸 수 있는 CPU는 몇 개뿐입니다.
-아래 예시가 한 노드에서 할당받을 수 있는 최대 크기입니다. QoS는 `low`이므로 `high`나 `steinegger` 잡에 선점될 수 있습니다.
+GPU 노드에도 CPU만 쓰는 잡을 제출할 수 있습니다.
+<!-- BEGIN GENERATED: policy:cpu_jobs_on_gpu_nodes -->
+GPU를 요청하지 않은 잡(CPU 잡)은 GPU 노드 한 대에서 CPU를 최대 **16개**까지 쓸 수 있습니다. 그 노드의 CPU 잡이 모두 함께 쓰는 수이며, 나머지 CPU는 GPU 잡의 몫입니다. 더 많이 요청하면 제출이 거부되고, 그 노드에서 요청할 수 있는 수가 화면에 표시됩니다.
+<!-- END GENERATED: policy:cpu_jobs_on_gpu_nodes -->
+QoS는 `low`이므로 `high`나 `steinegger` 잡에 선점될 수 있습니다.
 
 ```bash
 sbatch --partition=h100x4 --cpus-per-task=16 --time=2:00:00 prep.sh

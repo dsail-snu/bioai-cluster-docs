@@ -76,8 +76,8 @@ QoS별 한도는 [QoS](../reference/slurm.md#qos) 표에 있습니다. 내가 �
 GPU는 파티션마다 정해진 수로만 요청할 수 있습니다. 다른 수를 요청하면 제출이 거부됩니다.
 
 <!-- BEGIN GENERATED: policy:gpus_by_partition -->
-- `h100x4`: 4
 - `h100x8`: 8
+- `h100x4`: 4
 - `h200`: 4, 8
 <!-- END GENERATED: policy:gpus_by_partition -->
 
@@ -127,7 +127,7 @@ Slurm 잡 밖에서 GPU를 쓰는 것은 **금지**입니다. 발견하는 즉�
 ### <!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title --> { #unrunnable-job }
 
 <!-- BEGIN GENERATED: rule:unrunnable-job -->
-Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. 이런 잡은 **1시간** 뒤 자동으로 취소합니다. 요청을 바꿔 다시 제출하세요.
+Slurm이 요청을 받아들일 노드가 없다고 판정한 잡(대기 사유 `BadConstraints`)은 실행되지 않습니다. 클러스터 구성이 바뀌어 요청한 GPU 타입이나 노드가 없어지면 이렇게 됩니다. CPU 잡이 쓸 수 있는 CPU 수가 요청보다 적어졌을 때도 같습니다. 이런 잡은 **1시간** 뒤 자동으로 취소합니다. 제출한 뒤에 클러스터 설정이 바뀌어 실행할 수 없게 된 잡은 먼저 실행할 수 있는 다른 파티션으로 옮기고, 그런 파티션이 없으면 취소합니다. 요청을 바꿔 다시 제출하세요.
 <!-- END GENERATED: rule:unrunnable-job -->
 
 ### 규정 우회 행위 { #deception }

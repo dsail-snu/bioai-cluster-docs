@@ -10,7 +10,6 @@ The user guide of `bioai-cluster`, the BioAI cluster. Its pages are in Korean.
 |---|---|
 | `docs/` | The pages: getting started, rules, guides, reference and help |
 | `snippets/` | Text several pages share |
-| `slack/` | The Slack channels' guides the cluster bot posts |
 | `data/site.json` | The cluster's numbers and limits, made from its configuration |
 | `zensical.toml` | The site's menu and settings |
 
