@@ -163,8 +163,9 @@ chmod 600 ~/.config/enroot/.credentials     # 나만 읽을 수 있도록
 파일에는 아래처럼 적고, 자리표시자를 내 값으로 바꾸세요.
 
 ```text
-# NGC: login에는 $oauthtoken을 글자 그대로 입력
+# NGC: 두 줄 모두 필요. login에는 $oauthtoken을 글자 그대로 입력
 machine nvcr.io login $oauthtoken password <NGC API 키>
+machine authn.nvidia.com login $oauthtoken password <NGC API 키>
 
 # Docker Hub: 비밀번호 대신 액세스 토큰 권장
 machine auth.docker.io login <Docker Hub 사용자명> password <Docker Hub 액세스 토큰>
