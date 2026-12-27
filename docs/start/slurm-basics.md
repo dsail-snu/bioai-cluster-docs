@@ -26,7 +26,7 @@ Slurm을 처음 쓰는 사람을 위해 기본 개념과 명령을 실습과 함
 | 용어 | 뜻 |
 |------|-----|
 | **Job** | 제출한 작업 하나. 고유 번호(JOBID)로 구분 |
-| **Partition** | 노드 묶음. CPU 노드는 `cpu`, GPU 노드는 `h100x4`, `h100x8`, `h200`. GPU 잡의 파티션은 GPU 종류와 수에 따라 자동 결정 -> [파티션](../reference/slurm.md#partitions) |
+| **Partition** | 노드 묶음. CPU 노드는 `cpu`, GPU 노드는 `h100x8`, `h100x4`, `h200`. GPU 잡의 파티션은 GPU 종류와 수에 따라 자동 결정 -> [파티션](../reference/slurm.md#partitions) |
 | **Account** | 사용량을 집계하는 단위. GPU 잡은 `gpu`, 나머지는 `cpu`로 자동 결정(`--account` 지정 불필요) -> [계정](../reference/slurm.md#accounts) |
 | **QoS** | 우선순위, 최대 실행 시간, 한도를 정하는 등급. CPU 잡은 `--time`이 짧은 순서로 `high`, `medium`, `low` 중 하나. GPU 잡은 기본 `low`(`--qos=high`로 변경 가능). 내 QoS는 `qos`로 확인 -> [QoS](../reference/slurm.md#qos) |
 | **Preemption** | 선점. 우선순위 단계가 더 높은 QoS의 잡이 다른 잡을 중단하고 그 자원을 쓰는 것. GPU 노드에서는 `high`와 `steinegger`가 `low`를, CPU 노드에서는 `high`가 `medium`과 `low`를, `medium`이 `low`를 선점. 선점된 잡은 큐로 돌아가 처음부터 다시 실행 -> [선점](../reference/slurm.md#preemption) |

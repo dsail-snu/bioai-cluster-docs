@@ -141,7 +141,7 @@ conda 환경을 컴파일러나 MPI 모듈과 함께 쓰면 `PATH`와 라이브�
 
 - **문제가 생겼을 때**: `conda deactivate`와 `module purge`를 차례로 실행해 모두 해제한 뒤, 필요한 것만 하나씩 다시 켜면서 `which python`,
   `which mpirun`으로 확인하세요.
-- **홈에 Conda를 직접 설치했을 때**: base 환경이 자동으로 켜지지 않게 `conda config --set auto_activate_base false`를 실행하고, 필요할 때만 `conda activate`를 쓰세요.
+- **홈에 Conda를 직접 설치했을 때**: base 환경이 자동으로 켜지지 않게 `conda config --set auto_activate false`를 실행하고, 필요할 때만 `conda activate`를 쓰세요.
 - **새 Python 환경**: [uv](#python-환경-uv)를 권장합니다.
 
 ## 직접 설치하는 소프트웨어
