@@ -278,8 +278,8 @@ sacctmgr show qos format=Name,Priority,Preempt,MaxWall,MaxTRESPU%30,Flags%30
 ### 계정 { #accounts }
 
 계정은 사용량을 집계하는 단위입니다. 모든 사용자에게 `cpu`와 `gpu` 계정이 있습니다.
-GPU를 요청한 잡은 `gpu`, 나머지 잡은 `cpu` 계정으로 자동 집계되므로 `--account`는 지정하지 않아도 됩니다.
-GPU 노드에서 CPU만 쓰는 잡도 `cpu` 계정으로 집계됩니다.
+CPU 노드의 잡은 `cpu`, GPU 노드의 잡은 `gpu` 계정으로 자동 집계되므로 `--account`는 지정하지 않아도 됩니다.
+GPU 노드에서 CPU만 쓰는 잡도 `gpu` 계정으로 집계됩니다. 따라서 CPU 노드의 사용량은 GPU 노드의 대기 순서에 영향을 주지 않습니다.
 
 위 `sacctmgr` 출력의 `MaxSubmit`은 계정별 제출 잡 한도입니다. 대기 중인 잡과 실행 중인 잡을 합친 수이며, 한도를 초과하면 제출이 거부됩니다.
 내 현황은 `usage submit`으로 확인하세요.
