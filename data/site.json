@@ -688,8 +688,8 @@
               "metavar": ""
             }
           ],
-          "summary": "your share of the shared storage's disk time, your jobs' and logins' I/O, whether the I/O rule counts you",
-          "summary_ko": "공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부",
+          "summary": "your jobs' and logins' I/O",
+          "summary_ko": "내 잡과 로그인 노드 세션의 I/O",
           "usage": "usage io [OPTIONS]"
         },
         {
@@ -1103,8 +1103,6 @@
       "cpus_of_cpu_jobs": true,
       "gpu_default": true,
       "max_cpus_per_person": 1024,
-      "max_gpu_seconds": 86400,
-      "max_wall_seconds": 2592000,
       "name": "low",
       "own": false,
       "partitions": [
@@ -1115,19 +1113,34 @@
       ],
       "preempt": [],
       "running_per_person": null,
+      "shared": true,
       "shares_license": [],
-      "tier": 1
+      "tier": 1,
+      "times": [
+        {
+          "partitions": [
+            "cpu"
+          ],
+          "seconds": 2592000
+        },
+        {
+          "partitions": [
+            "h100x8",
+            "h100x4",
+            "h200"
+          ],
+          "seconds": 86400
+        }
+      ]
     },
     {
       "by_time": {
         "first": false,
         "max_seconds": 604800
       },
-      "cpus_of_cpu_jobs": false,
+      "cpus_of_cpu_jobs": true,
       "gpu_default": false,
       "max_cpus_per_person": 512,
-      "max_gpu_seconds": null,
-      "max_wall_seconds": 604800,
       "name": "medium",
       "own": false,
       "partitions": [
@@ -1137,8 +1150,17 @@
         "low"
       ],
       "running_per_person": null,
+      "shared": false,
       "shares_license": [],
-      "tier": 2
+      "tier": 2,
+      "times": [
+        {
+          "partitions": [
+            "cpu"
+          ],
+          "seconds": 604800
+        }
+      ]
     },
     {
       "by_time": {
@@ -1148,8 +1170,6 @@
       "cpus_of_cpu_jobs": true,
       "gpu_default": false,
       "max_cpus_per_person": 256,
-      "max_gpu_seconds": 86400,
-      "max_wall_seconds": 86400,
       "name": "high",
       "own": false,
       "partitions": [
@@ -1163,33 +1183,53 @@
         "medium"
       ],
       "running_per_person": 1,
+      "shared": true,
       "shares_license": [
         "high",
         "steinegger"
       ],
-      "tier": 3
+      "tier": 3,
+      "times": [
+        {
+          "partitions": [
+            "cpu",
+            "h100x8",
+            "h100x4",
+            "h200"
+          ],
+          "seconds": 86400
+        }
+      ]
     },
     {
       "by_time": null,
       "cpus_of_cpu_jobs": false,
       "gpu_default": false,
       "max_cpus_per_person": null,
-      "max_gpu_seconds": null,
-      "max_wall_seconds": 604800,
       "name": "steinegger",
       "own": true,
       "partitions": [
         "h200"
       ],
       "preempt": [
-        "low"
+        "low",
+        "medium"
       ],
       "running_per_person": 1,
+      "shared": false,
       "shares_license": [
         "high",
         "steinegger"
       ],
-      "tier": 4
+      "tier": 4,
+      "times": [
+        {
+          "partitions": [
+            "h200"
+          ],
+          "seconds": 604800
+        }
+      ]
     }
   ],
   "quota": {
@@ -1215,10 +1255,10 @@
     "weekly": "Weekly GPU usage"
   },
   "reports": {
-    "disk": "*-*-* 09:00:00",
-    "monthly": "*-*-01 09:00:00",
+    "disk": "*-*-* 00:05:00",
+    "monthly": "*-*-01 00:15:00",
     "usage": "hourly",
-    "weekly": "Mon *-*-* 09:00:00"
+    "weekly": "Mon *-*-* 00:10:00"
   },
   "rules": [
     {

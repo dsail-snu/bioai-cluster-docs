@@ -249,7 +249,7 @@ export RAY_TMPDIR=/tmp/ray-$SLURM_JOB_ID      # ray.init()과 ray start가 사�
 ### `/home`이나 `/data` 접근이 느려요
 
 - **원인**: 공유 스토리지에 I/O가 몰렸을 수 있습니다.
-- **해결**: 내 I/O 점유율은 `usage io`로 확인하고, 작은 파일이 많은 작업은 잡의 `/tmp`에서 하세요. -> [스토리지](storage.md#io)
+- **해결**: 내 잡이 읽고 쓴 양은 `usage io`로 확인하고, 작은 파일이 많은 작업은 잡의 `/tmp`에서 하세요. -> [스토리지](storage.md#io)
 
 ## 자원
 

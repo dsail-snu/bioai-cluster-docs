@@ -48,7 +48,7 @@ QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세
 | `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
 | `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
-| `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
+| `usage io` | 내 잡과 로그인 노드 세션의 I/O |
 | `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
 | `usage actions` | 최근 규칙이 내게 한 자동 조치 |
@@ -58,7 +58,7 @@ QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세
 usage                 # 모든 규칙의 내 현황
 usage gpu <JOBID>     # 잡의 실제 GPU 사용률
 usage storage         # /home, /data의 내 용량과 파일 수, 한도
-usage io              # 공유 스토리지 I/O의 내 점유율
+usage io              # 내 잡과 로그인 노드 세션이 읽고 쓴 양
 usage submit          # 실행 중인 자원과 제출한 잡 수, 새 잡 제출 가능 여부
 usage login-node      # 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량
 usage -h              # 전체 하위 명령과 옵션
