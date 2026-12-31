@@ -28,6 +28,7 @@
 | 파일 쓰기와 새 잡 제출 거부 | 스토리지 한도 초과 | 필요 없는 파일 정리 | [스토리지 한도](#disk) |
 | 새 잡 제출 거부, 로그인 차단 | 계정 종료일 경과 | 종료일 전에 파일 이전 | [계정 종료](#leave) |
 | 잡 취소 | 할당받은 GPU 중 한 장이라도 일정 시간 미사용 | 실제로 쓸 만큼만 GPU 요청, 할당받은 GPU를 모두 사용 | [<!-- BEGIN GENERATED: term:idle_job -->GPU 유휴 잡<!-- END GENERATED: term:idle_job -->](#gpu-idle) |
+| 잡 취소 | 공유 스토리지가 느려진 동안 한 사람이 I/O를 과다 점유 | 작은 파일은 묶어서 읽기, 데이터는 잡의 `/tmp`에 풀어서 사용 | [공유 스토리지 I/O](#io) |
 | 잡 종료 | `--time` 초과 | 소요 시간에 맞게 `--time` 지정, 체크포인트 저장 | [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos) |
 | 잡 중단 후 큐로 복귀 | 상위 QoS 잡의 선점 | 체크포인트 저장 | [선점](../reference/slurm.md#preemption) |
 | 잡 취소 | 대기 중인 잡의 요청을 충족할 노드가 없음 | 파티션에 있는 자원만큼만 요청 | [<!-- BEGIN GENERATED: rule:unrunnable-job:title -->실행 불가 잡<!-- END GENERATED: rule:unrunnable-job:title -->](#unrunnable-job) |
@@ -294,6 +295,18 @@ Jupyter에 안전하게 접속하는 방법은 [Jupyter](../guide/job-recipes.md
 
 예외가 적용되면 `usage storage`에 늘어난 한도와 끝나는 날짜가 나옵니다.
 
+## <!-- BEGIN GENERATED: rule:io-heavy:title -->공유 스토리지 I/O 과다 점유<!-- END GENERATED: rule:io-heavy:title --> { #io }
+
+공유 스토리지는 모두가 함께 씁니다. 한 사람이 I/O를 과다 점유하면 다른 사람의 잡이 느려지므로, 아래 기준에 따라 잡을 자동으로 취소합니다.
+
+<!-- BEGIN GENERATED: rule:io-heavy -->
+**I/O 점유율**은 `/data`, `/home`에서 모두가 읽고 쓴 데이터의 양과 파일을 열거나 만드는 등의 작업 횟수 중 내 잡과 로그인 노드 프로세스가 차지하는 비율(둘 중 큰 값)입니다. 최근 15분 평균 점유율이 **30% 이상**이면서 `/data`, `/home` 응답이 **0.1초**보다 느린 컴퓨팅 노드가 **3대 이상** 있으면 **과다 점유**로 봅니다.
+
+최근 **3시간** 동안 과다 점유한 시간을 더해 **1시간**이 되면, 내 잡 중 점유율이 높은 것부터 내 점유율이 30% 미만이 될 때까지 자동으로 취소합니다.
+<!-- END GENERATED: rule:io-heavy -->
+
+내 I/O는 <!-- BEGIN GENERATED: rule:io-heavy:check -->`usage io`<!-- END GENERATED: rule:io-heavy:check -->로 확인하세요. -> [공유 스토리지 I/O 줄이기](../guide/storage.md#io)
+
 ## <!-- BEGIN GENERATED: rule:membership-end:title -->계정 종료<!-- END GENERATED: rule:membership-end:title --> { #leave }
 
 종료일이 있는 계정은 종료일 다음 날부터 새 잡을 제출할 수 없습니다. 실행 중인 잡은 계속 실행됩니다.
@@ -352,6 +365,7 @@ AI 코딩 에이전트(Claude Code, Codex CLI 등)는 로그인 노드에서 쓸
 | Slurm 잡 밖 GPU 프로세스, 컴퓨팅 노드의 잡 밖 프로세스와 컨테이너 | 즉시 자동 종료 |
 | 규정 우회 행위, 다른 사람의 계정 사용, 시스템 감시 우회 | 잡 취소, 관리자 검토 후 이용 영구 제한 |
 | 비밀번호 반복 오류 | 접속 IP 차단 |
+| 공유 스토리지 I/O 과다 점유 | 자동 취소 |
 | 스토리지 한도 초과 | 그 공간의 파일 쓰기와 새 잡 제출 거부 |
 | AI 에이전트 규칙 위반 | 잡 종료, 이용 제한 가능 |
 

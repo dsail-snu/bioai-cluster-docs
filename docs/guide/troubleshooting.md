@@ -26,6 +26,11 @@ SSH 키를 등록해 두면 비밀번호를 틀려 차단될 일이 없습니다
 - **원인**: 내 PC의 SSH 에이전트에 키가 여러 개 있어, 맞는 키를 보내기 전에 접속이 끊겼습니다. 이 접속도 로그인 실패로 세므로 반복되면 IP가 차단됩니다.
 - **해결**: 내 PC의 `~/.ssh/config`에서 `Host bioai` 아래에 `IdentityFile`과 `IdentitiesOnly yes`를 넣으세요. -> [접속하기](../start/connect.md)
 
+### `Password change required but no TTY available`이 나와요
+
+관리자에게 받은 비밀번호를 아직 바꾸지 않아서, 파일 전송이나 편집기 접속이 거부된 것입니다. 터미널에서 `ssh`로 한 번 접속해 새 비밀번호로 바꾸세요.
+-> [첫 로그인](../start/connect.md#first-login)
+
 ### 비밀번호를 잊어버렸어요
 
 SSH 키를 등록했다면 비밀번호 없이 계속 접속할 수 있습니다. `passwd`는 현재 비밀번호를 먼저 물으니, 새 비밀번호가 필요하면 아이디를 적어

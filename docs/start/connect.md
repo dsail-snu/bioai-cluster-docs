@@ -43,6 +43,21 @@
 cat /etc/motd.d/*
 ```
 
+## 첫 로그인 { #first-login }
+
+처음에는 터미널에서 받은 비밀번호로 접속해, 나만 아는 새 비밀번호로 바꿉니다.
+
+```bash
+ssh -p <SSH 포트> <아이디>@<로그인 주소>
+```
+
+1. 받은 비밀번호를 입력하면 비밀번호를 바꾸라는 안내(`You must change your password now and login again!`)가 나옵니다.
+2. `Current Password:`에 받은 비밀번호를 한 번 더 입력합니다.
+3. `New password:`와 `Retype new password:`에 새 비밀번호를 입력하면 접속이 끊깁니다.
+4. 새 비밀번호로 다시 접속합니다.
+
+`ssh-copy-id`, `scp`, VS Code 접속은 비밀번호를 바꾼 다음부터 됩니다. 관리자가 비밀번호를 초기화해 준 뒤에도 같은 순서로 바꾸세요.
+
 ## SSH 키 등록 { #ssh-key }
 
 !!! warning "SSH 키부터 등록하세요"

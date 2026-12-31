@@ -57,7 +57,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
 | `usage storage` | 내 사용량과 파일 수, 경고 수준과 한도 |
-| `usage io` | 내 잡과 로그인 노드 세션의 I/O |
+| `usage io` | 공유 스토리지 I/O 점유율, 내 잡과 로그인 노드 세션의 I/O, 과다 점유 여부 |
 | `usage submit` | 실행 자원 한도, 제출 잡 한도, 새 잡 거부 여부와 이유 |
 | `usage login-node` | 이 로그인 노드의 내 CPU, 메모리, 프로세스 수, /tmp 사용량과 사용자별 한도 |
 | `usage actions` | 최근 규칙이 내게 한 자동 조치 |

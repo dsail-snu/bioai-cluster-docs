@@ -122,6 +122,8 @@ mkdir -p ~/images
 enroot import -o ~/images/myimage.sqsh podman://localhost/myimage:1
 ```
 
+컨테이너와 볼륨은 잡마다 따로이고, 잡이 끝나면 삭제됩니다. 이미지와 빌드 캐시는 그 노드에 남아 다음 잡에서 다시 쓸 수 있습니다.
+
 ### 노드 로컬 캐시
 
 Enroot 캐시와 압축을 푼 이미지는 공유 스토리지가 아니라 각 노드의 로컬 디스크에 사용자별로 저장됩니다.
