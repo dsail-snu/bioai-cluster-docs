@@ -52,7 +52,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 <!-- BEGIN GENERATED: commands:table -->
 | 명령 | 내용 |
 |---|---|
-| `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
+| `qos` | QoS마다 사용량과 한도, 선점 관계 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |
@@ -101,11 +101,11 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 | `-a`, `--all` | everything: everyone's jobs (--queue all), USERS, every pool's nodes, and after this cluster each other one its accounting database serves |
 | `--no-queue` | no job list (--queue none) |
 | `-U`, `--users` | who holds what (each GPU type under a high QoS and a low one), each user's share of the GPUs (기본: 끔) |
-| `--teams` | with USERS, each user's team and each team's high QoS quota in use (기본: 끔) |
+| `--teams` | each job's and user's team, and with USERS each team's quota of GPUs in use (기본: 끔) |
 | `-W`, `--why` | why jobs wait: reason families, then Slurm's codes and its words for each |
 | `--resources` | the CPU / memory / GPU table |
 | `-d`, `--detail` | full node states and reasons, and who is behind each pending reason |
-| `--group` | pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order) |
+| `--group` | pending jobs above running ones, each by pool, node, QoS, user and job ID (--no-group: by job ID alone) |
 | `--start` | only the pending jobs, with when Slurm expects each to start (empty: not worked out yet), the first to start first |
 | `-S`, `--sort` `COLUMNS` | the job list by these columns, a - before one for the largest first, as --sort=-prio (id, name, user, state, partition, qos, nodes, cpu, gres, time, limit, prio, start) |
 | `-r`, `--array` | each waiting task of a job array on a line of its own |
@@ -160,7 +160,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 |---|---|
 | `-u`, `--user` `NAME` | someone else's figures instead of yours |
 | `--top` `N` | rows per table of folders (default 10) |
-| `--json` | one object, schema 1 (below): space, folders, sizes, scans |
+| `--json` | one object, schema 1 (below): space, folders, sizes, scans, shared |
 | `--theme` `FLAVOUR` | catppuccin flavour: mocha (default), macchiato, frappe, latte. $CLUSTER_THEME sets it for every cluster command |
 | `--themes` | list the flavours with a swatch |
 | `--color` `WHEN`, `--colour` `WHEN` | always, never or auto (default; $NO_COLOR is honoured) |
@@ -229,7 +229,7 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 <!-- BEGIN GENERATED: partitions:table -->
 | 파티션 | 최대 실행 시간 | 노드 | 노드당 GPU | 사용 가능한 QoS |
 |---|---|---|---|---|
-| `cpu` (기본) | 30일 | 20대 | - | `low`, `medium`, `high` |
+| `cpu` (기본) | 7일 | 20대 | - | `low`, `high` |
 | `h100x8` | 하루 | 2대 | 8개만 | `low`, `high` |
 | `h100x4` | 하루 | 5대 | 4개만 | `low`, `high` |
 | `h200` | 하루 | 1대 | 4개, 8개만 | `low`, `high`, `steinegger` |
@@ -242,29 +242,36 @@ CPU는 물리 코어 단위로 2개씩 할당되므로, `--cpus-per-task=3`을 �
 ## QoS { #qos }
 
 QoS(Quality of Service)는 잡의 우선순위 단계, 최대 실행 시간, 사용자별 한도, 선점 관계를 정하는 등급입니다.
-제출할 때 자동으로 정해지므로 보통은 `--qos`를 지정하지 않아도 됩니다.
+지정하지 않으면 `low`로 실행됩니다. 선점되면 안 되는 잡만 `--qos=high`로 제출하세요.
 
-<!-- BEGIN GENERATED: qos:table -->
-| QoS | 파티션 | 단계 | 선점하는 QoS | 최대 실행 시간 | 사용자당 CPU | 사용자당 동시 실행 잡 | 대상 잡 |
-|---|---|---|---|---|---|---|---|
-| `low` | `cpu`, `h100x8`, `h100x4`, `h200` | 1 | 없음 | `cpu`: 30일<br>`h100x8`, `h100x4`, `h200`: 하루 | 1,024개 (CPU 잡만 집계) | - | `--time`이 7일보다 긴 CPU 잡, GPU 파티션에서 `--qos`를 지정하지 않은 잡 |
-| `medium` | `cpu` | 2 | `low` | 7일 | 512개 | - | `--time`이 7일 이하인 CPU 잡 |
-| `high` | `cpu`, `h100x8`, `h100x4`, `h200` | 3 | `low`, `medium` | 하루 | 256개 (CPU 잡만 집계) | `high`, `steinegger` 합산 1개 (GPU 잡만 집계) | `--time`이 하루 이하인 CPU 잡 (`--time`을 지정하지 않은 잡 포함), `--qos=high` 옵션을 지정한 GPU 잡 |
-| `steinegger` | `h200` | 4 | `low`, `medium` | 7일 | - | `high`, `steinegger` 합산 1개 | `--qos=steinegger` 옵션을 지정한 잡 (승인받은 사용자만) |
-<!-- END GENERATED: qos:table -->
+<!-- BEGIN GENERATED: qos:kinds -->
+**CPU 잡**
+
+| QoS | 최대 실행 시간 | 사용자당 CPU 한도 | 이 잡이 선점하는 잡 | 이 잡을 선점하는 잡 |
+|---|---|---|---|---|
+| `low` (기본값) | 7일 | 제한 없음 | 없음 | `high` QoS의 CPU 잡 |
+| `high` | 하루 | 512개 | `low` QoS의 CPU 잡 | 없음 |
+
+**GPU 잡**
+
+| QoS | 최대 실행 시간 | 이 잡이 선점하는 잡 | 이 잡을 선점하는 잡 |
+|---|---|---|---|
+| `low` (기본값) | 하루 | 없음 | `high` QoS의 GPU 잡 |
+| `high` | 하루 | `low` QoS의 GPU 잡 | 없음 |
+<!-- END GENERATED: qos:kinds -->
 
 - **단계**: 단계가 높은 잡이 먼저 시작합니다. 단계가 같으면 최근 사용량이 적은 사용자의 잡이 먼저 시작합니다. -> [우선순위](#priority)
-- **선점**: 자원이 부족하면 잡이 표의 '선점하는 QoS' 열에 있는 QoS의 잡을 중단시키고 먼저 시작합니다. -> [선점](#preemption)
-- **CPU 잡**: `--time`이 짧을수록 단계가 높은 QoS로 실행되고, 사용자당 CPU 한도는 낮습니다.
-- **GPU 잡**: `--qos`를 지정하지 않으면 `low`로 실행됩니다. GPU 잡이 쓰는 CPU는 사용자당 CPU 한도에 포함되지 않습니다.
-- **실행 자원 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다(`medium`은 `QOSMaxCpuPerUserLimit`).
-- **`steinegger`**: `h200`에서 `high`보다 먼저 시작합니다. 실행 중인 `high` 잡은 선점하지 않습니다. 노드당 GPU를 1, 2, 4, 8장 요청할 수 있습니다. 최대 실행 시간은 파티션 대신 QoS 표의 값이 적용됩니다.
+- **선점**: 자원이 부족하면 표의 '이 잡이 선점하는 잡' 열에 있는 잡을 중단시키고 먼저 시작합니다. -> [선점](#preemption)
+- **CPU 한도**: 한 사람이 동시에 실행하는 `high` CPU 잡의 CPU를 모두 더한 수입니다. GPU 잡이 쓰는 CPU는 포함되지 않습니다.
+- **GPU 잡의 `high`**: 사용자당 동시에 1개만 실행됩니다. GPU 4장이든 8장이든 잡 1개로 셉니다. `steinegger` 잡도 함께 셉니다.
+- **실행 자원 한도**: 한도만큼 잡이 실행 중이면 다음 잡은 앞선 잡이 끝날 때까지 대기합니다. 대기 이유는 `QOSMaxLicensePerUser`로 표시됩니다.
+- **`steinegger`**: `h200`에서 `high`보다 먼저 시작합니다. 실행 중인 `high` 잡은 선점하지 않습니다. `low` 잡은 선점합니다. 노드당 GPU를 1, 2, 4, 8장 요청할 수 있고, 하루 넘게 실행할 수 있습니다. 승인받은 사용자만 쓸 수 있습니다.
 - **한도를 초과하는 요청**: 잡 하나의 요청이 QoS 한도를 초과하면 제출이 거부됩니다(예: `--qos=high --time=3-00:00:00`).
 
-내가 쓸 수 있는 QoS와 한도는 `qos`로, 한도별로 지금 쓰고 있는 자원은 `usage submit`으로 확인하세요.
+내가 쓸 수 있는 QoS, 사용량과 한도는 `qos`로, 제출한 잡 수는 `usage submit`으로 확인하세요.
 
 ```bash
-qos                  # QoS별 우선순위, 선점 관계, 최대 실행 시간, 사용자당 한도
+qos                  # QoS별 내 사용량과 한도, 최대 실행 시간, 우선순위, 선점 관계
 qos --help           # 전체 옵션
 ```
 
@@ -330,10 +337,10 @@ sshare -U                # 내 fairshare 점수
 
 ### QoS별 선점 관계 { #누가-누구를-선점하나 }
 
-- **CPU 노드**: `high`는 `medium`과 `low`를, `medium`은 `low`를 선점합니다.
+- **CPU 노드**: `high`는 `low`를 선점합니다. `high` 잡은 선점되지 않습니다.
 - **GPU 노드**: `high`와 `steinegger`는 `low`를 선점합니다. `high`와 `steinegger` 잡은 선점되지 않습니다.
 
-선점될 수 있는 잡(`low`, `medium`)은 체크포인트를 저장하도록 작성하세요. 전체 선점 관계는 [QoS](#qos) 표에 있습니다.
+선점될 수 있는 `low` 잡은 체크포인트를 저장하도록 작성하세요. 전체 선점 관계는 [QoS](#qos) 표에 있습니다.
 
 ### 선점 과정 { #선점되면-일어나는-일 }
 
@@ -378,7 +385,7 @@ GPU 잡에는 **GPU 종류와 노드당 GPU 수만** 지정하세요. 파티션,
 | `--gres=gpu:h100:8 --qos=high` | `h100x8` | `high` |
 | `--gres=gpu:h200:4`, `--gres=gpu:h200:8` | `h200` | `low` |
 | `--gres=gpu:h200:2 --qos=steinegger` | `h200` | `steinegger` |
-| GPU 없이 `--cpus-per-task=8` | `cpu` | `--time`에 따라 `high`, `medium`, `low` |
+| GPU 없이 `--cpus-per-task=8` | `cpu` | `low` |
 | GPU 없이 `--partition=h100x4 --cpus-per-task=8` | `h100x4` | `low` |
 
 허용되지 않은 수를 요청하면 제출이 거부되고, 요청 가능한 수가 표시됩니다.
@@ -439,7 +446,7 @@ sreport cluster AccountUtilizationByUser user=$USER start=<YYYY-MM-DD> -T cpu,gr
 ```text
 # 자원
 --gres=gpu:TYPE:N                노드당 GPU 종류와 수 (이 값에 따라 파티션 결정)
---qos=high                       선점되지 않는 GPU 잡 (사용자당 동시 1개)
+--qos=high                       선점되지 않는 잡 (최대 하루, GPU 잡은 사용자당 동시 1개)
 --partition=NAME                 파티션 (보통 생략)
 --cpus-per-task=N                태스크당 CPU (CPU 잡만, 메모리는 CPU 수에 비례)
 --nodes=N                        노드 수

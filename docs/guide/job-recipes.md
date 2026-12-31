@@ -41,8 +41,8 @@ python preprocess.py --workers "$SLURM_CPUS_PER_TASK"
 mkdir -p logs && sbatch preprocess.sh
 ```
 
-- QoS는 `--time`으로 정해집니다. <!-- BEGIN GENERATED: qos:by-time -->하루 이하는 `high`, 7일 이하는 `medium`, 7일 초과는 `low`<!-- END GENERATED: qos:by-time -->이고, 짧은 잡일수록 먼저
-  시작합니다. `medium`과 `low` 잡은 단계가 더 높은 QoS의 잡에 선점될 수 있으니 체크포인트를 저장해 두세요. -> [QoS](../reference/slurm.md#qos)
+- QoS는 지정하지 않으면 `low`입니다. `low` 잡은 `high` 잡에 선점될 수 있으니 체크포인트를 저장해 두세요. 하루 안에 끝나고 선점되면
+  안 되는 잡은 `--qos=high`로 제출하세요. -> [QoS](../reference/slurm.md#qos)
 - 여러 노드를 쓰는 MPI 잡은 `--nodes`와 `--ntasks-per-node`를 지정하고 `srun`으로 실행하세요. -> [MPI 잡](#mpi)
 
 ## 한 노드의 GPU 여러 장으로 DDP 학습 { #ddp }
@@ -163,7 +163,7 @@ sbatch --dependency=afterok:$TRAIN eval.sh
 
 ## 체크포인트와 재시작 { #checkpoint }
 
-`low`와 `medium` QoS의 잡은 [선점](../reference/slurm.md#preemption)되어 큐로 돌아갈 수 있고, 긴 학습은 실행 시간
+`low` QoS의 잡은 [선점](../reference/slurm.md#preemption)되어 큐로 돌아갈 수 있고, 긴 학습은 실행 시간
 한도를 넘기기도 합니다. 두 경우 모두 잡은 종료되기 전에 신호를 받습니다.
 
 | 상황 | 신호 | 큐로 되돌리는 방법 |
@@ -346,8 +346,8 @@ python train.py
 |---|---|---|
 | `--job-name=` | 잡 이름 | 알아보기 쉬운 이름 |
 | `--gres=gpu:TYPE:N` | 노드당 GPU 종류와 수 | 파티션마다 정해진 수(이 값으로 파티션 결정) |
-| `--qos=high` | 선점되지 않는 GPU 잡 | 꼭 필요할 때만(사용자당 동시 1개) |
-| `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만(CPU 잡은 이 값으로 QoS 결정) |
+| `--qos=high` | 선점되지 않는 잡 | 꼭 필요할 때만(GPU 잡은 사용자당 동시 1개) |
+| `--time=D-HH:MM:SS` | 최대 실행 시간 | 필요한 만큼만(짧을수록 빈자리에 먼저 들어감) |
 | `--cpus-per-task=` | 태스크당 CPU | CPU 잡에만, 필요한 만큼(메모리는 CPU 수에 비례) |
 | `--output=` / `--error=` | 로그 파일 | `logs/%x-%j.out` 형식 |
 | `--array=A-B%C` | 배열 잡(동시 C개) | 반복 실행, 스윕 |

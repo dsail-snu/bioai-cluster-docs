@@ -140,7 +140,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 - **원인**: 제출 잡 수가 한도 안이라면 잡 하나의 요청이 QoS 한도를 초과했습니다. 예를 들어 CPU 잡의 `--qos=high`에 하루보다 긴
   `--time`을 적거나, 사용자당 CPU 한도보다 많은 CPU를 요청한 경우입니다.
-- **해결**: 요청을 한도 안으로 줄이세요. `--qos`를 빼고 제출하면 `--time`에 맞는 QoS가 자동으로 정해집니다.
+- **해결**: 요청을 한도 안으로 줄이세요. `high`의 최대 실행 시간보다 긴 CPU 잡은 `--qos`를 빼고 `low`로 제출하세요. -> [QoS](../reference/slurm.md#qos)
 
 ### `Requested node configuration is not available`
 
@@ -185,7 +185,7 @@ QoS와 우선순위를 정하는 기준은 [Slurm 레퍼런스](../reference/slu
 
 ### 잡이 갑자기 다시 큐로 돌아갔어요 { #requeue }
 
-실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: GPU 노드의 `low` 잡은 `high`나 `steinegger` 잡에, CPU 노드의 `low` 잡은 `medium`이나 `high` 잡에 선점됨).
+실행 중이던 잡이 다시 대기 상태(`PD`)로 돌아갔다면, 단계가 더 높은 QoS의 잡에 **선점**됐을 수 있습니다(예: `low` 잡은 `high` 잡에 선점되고, `h200`에서는 `steinegger` 잡에도 선점됨).
 
 ```bash
 sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED면 선점 (-D: 이전 실행 기록까지 표시)
@@ -193,7 +193,7 @@ sacct -D -j <JOBID> --format=JobID,Partition,State,Reason,Elapsed   # PREEMPTED�
 
 - <!-- BEGIN GENERATED: slurm:preempt_signal:now -->잡이 선점되면 Slurm이 `--signal`로 지정한 신호를 즉시 보냅니다. 지정하지 않았다면 모든 프로세스에 **SIGTERM**을 보냅니다.<!-- END GENERATED: slurm:preempt_signal:now -->
   `trap`으로 신호를 받아 체크포인트를 저장하세요. -> [선점](../reference/slurm.md#preemption), [체크포인트와 재시작](job-recipes.md#checkpoint)
-- 선점되면 안 되는 GPU 잡은 `--qos=high`로 제출하세요(사용자당 동시 1개). CPU 잡은 `--time`이 짧을수록 QoS의 단계가 높습니다. -> [QoS](../reference/slurm.md#qos)
+- 선점되면 안 되는 잡은 `--qos=high`로 제출하세요. 최대 하루까지 실행되고, GPU 잡은 사용자당 동시에 1개만 실행됩니다. -> [QoS](../reference/slurm.md#qos)
 
 ### 잡이 갑자기 취소됐어요 { #cancelled }
 
@@ -255,8 +255,8 @@ export RAY_TMPDIR=/tmp/ray-$SLURM_JOB_ID      # ray.init()과 ray start가 사�
 
 ### 파티션은 어떻게 고르나요?
 
-직접 고르지 않아도 됩니다. CPU 잡은 `cpu`에, GPU 잡은 GPU 종류와 수에 맞는 파티션에 자동으로 들어갑니다. QoS도 CPU 잡은 `--time`에 맞춰,
-GPU 잡은 기본값인 `low`로 정해집니다. -> [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos)
+직접 고르지 않아도 됩니다. CPU 잡은 `cpu`에, GPU 잡은 GPU 종류와 수에 맞는 파티션에 자동으로 들어갑니다. QoS는 지정하지 않으면
+`low`입니다. -> [파티션](../reference/slurm.md#partitions), [QoS](../reference/slurm.md#qos)
 
 ### 내가 자원을 얼마나 썼는지 보고 싶어요
 

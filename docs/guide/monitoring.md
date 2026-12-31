@@ -44,7 +44,7 @@ QoS의 개념은 [Slurm 레퍼런스](../reference/slurm.md#qos)를 참고하세
 <!-- BEGIN GENERATED: commands:table -->
 | 명령 | 내용 |
 |---|---|
-| `qos` | 쓸 수 있는 QoS와 사용자당 한도 |
+| `qos` | QoS마다 사용량과 한도, 선점 관계 |
 | `sq` | 큐, 사용자별 사용 자원, 파티션별 남은 자원 |
 | `usage` | 모든 규칙과 한도별 내 현황 |
 | `usage gpu` | 실행 중이거나 종료된 잡의 GPU 사용률, SM 활동, 메모리, 전력 |

@@ -92,8 +92,8 @@
           "metavar": ""
         }
       ],
-      "summary": "the QoS levels you can submit against",
-      "summary_ko": "쓸 수 있는 QoS와 사용자당 한도",
+      "summary": "the QoS levels, how much of each is in use, and which preempts which",
+      "summary_ko": "QoS마다 사용량과 한도, 선점 관계",
       "usage": "qos [OPTIONS]"
     },
     "sq": {
@@ -208,7 +208,7 @@
           "flags": [
             "--teams"
           ],
-          "help": "with USERS, each user's team and each team's high QoS quota in use",
+          "help": "each job's and user's team, and with USERS each team's quota of GPUs in use",
           "metavar": ""
         },
         {
@@ -238,7 +238,7 @@
           "flags": [
             "--group"
           ],
-          "help": "pending jobs above running ones, each by pool; then by node and QoS, or the pending by priority (--no-group: job ID order)",
+          "help": "pending jobs above running ones, each by pool, node, QoS, user and job ID (--no-group: by job ID alone)",
           "metavar": ""
         },
         {
@@ -559,7 +559,7 @@
               "flags": [
                 "--json"
               ],
-              "help": "one object, schema 1 (below): space, folders, sizes, scans",
+              "help": "one object, schema 1 (below): space, folders, sizes, scans, shared",
               "metavar": ""
             },
             {
@@ -906,11 +906,6 @@
       "usage": "usage [gpu|storage|io|submit|login-node|actions] [OPTIONS]"
     }
   },
-  "commands_retired": {
-    "disk-usage": "usage storage",
-    "gpu-usage": "usage gpu",
-    "scratch-space": "usage storage"
-  },
   "dates": {},
   "environment": [
     {
@@ -972,14 +967,13 @@
       "default": true,
       "gpu_types": [],
       "gpus": 0,
-      "max_time_seconds": 2592000,
+      "max_time_seconds": 604800,
       "memory_mb": 515072,
       "name": "cpu",
       "nodes": 20,
       "preemptible": null,
       "qos": [
         "low",
-        "medium",
         "high"
       ],
       "tier": 1
@@ -1053,6 +1047,7 @@
       16
     ],
     "cpu_jobs_use_default_memory": true,
+    "force_cpu_partition": false,
     "force_gpu_partition": false,
     "gpu_jobs_use_defaults": true,
     "gpu_nodes_gpu_only": false,
@@ -1075,7 +1070,6 @@
     "idle_hours": 2,
     "inodes_per_tib": 0,
     "interactive_jobs": false,
-    "interactive_team_qos": false,
     "leave_grace_days": 14,
     "max_cpus_per_gpu": 0,
     "max_submit_jobs": 200,
@@ -1088,6 +1082,7 @@
     },
     "quota_increase": {},
     "running_limits": true,
+    "session_qos": [],
     "stale_days": 60,
     "strict_gpu_type": false,
     "submit_holds": true,
@@ -1096,13 +1091,14 @@
   },
   "qos": [
     {
-      "by_time": {
-        "first": false,
-        "max_seconds": null
-      },
-      "cpus_of_cpu_jobs": true,
+      "by_time": null,
+      "cpus_of_cpu_jobs": false,
       "gpu_default": true,
-      "max_cpus_per_person": 1024,
+      "kinds": [
+        "cpu",
+        "gpu"
+      ],
+      "max_cpus_per_person": null,
       "name": "low",
       "own": false,
       "partitions": [
@@ -1113,6 +1109,7 @@
       ],
       "preempt": [],
       "running_per_person": null,
+      "sessions": false,
       "shared": true,
       "shares_license": [],
       "tier": 1,
@@ -1121,7 +1118,7 @@
           "partitions": [
             "cpu"
           ],
-          "seconds": 2592000
+          "seconds": 604800
         },
         {
           "partitions": [
@@ -1134,42 +1131,14 @@
       ]
     },
     {
-      "by_time": {
-        "first": false,
-        "max_seconds": 604800
-      },
+      "by_time": null,
       "cpus_of_cpu_jobs": true,
       "gpu_default": false,
+      "kinds": [
+        "cpu",
+        "gpu"
+      ],
       "max_cpus_per_person": 512,
-      "name": "medium",
-      "own": false,
-      "partitions": [
-        "cpu"
-      ],
-      "preempt": [
-        "low"
-      ],
-      "running_per_person": null,
-      "shared": false,
-      "shares_license": [],
-      "tier": 2,
-      "times": [
-        {
-          "partitions": [
-            "cpu"
-          ],
-          "seconds": 604800
-        }
-      ]
-    },
-    {
-      "by_time": {
-        "first": true,
-        "max_seconds": 86400
-      },
-      "cpus_of_cpu_jobs": true,
-      "gpu_default": false,
-      "max_cpus_per_person": 256,
       "name": "high",
       "own": false,
       "partitions": [
@@ -1179,16 +1148,16 @@
         "h200"
       ],
       "preempt": [
-        "low",
-        "medium"
+        "low"
       ],
       "running_per_person": 1,
+      "sessions": false,
       "shared": true,
       "shares_license": [
         "high",
         "steinegger"
       ],
-      "tier": 3,
+      "tier": 2,
       "times": [
         {
           "partitions": [
@@ -1205,6 +1174,9 @@
       "by_time": null,
       "cpus_of_cpu_jobs": false,
       "gpu_default": false,
+      "kinds": [
+        "gpu"
+      ],
       "max_cpus_per_person": null,
       "name": "steinegger",
       "own": true,
@@ -1212,16 +1184,16 @@
         "h200"
       ],
       "preempt": [
-        "low",
-        "medium"
+        "low"
       ],
       "running_per_person": 1,
+      "sessions": false,
       "shared": false,
       "shares_license": [
         "high",
         "steinegger"
       ],
-      "tier": 4,
+      "tier": 3,
       "times": [
         {
           "partitions": [
@@ -2018,8 +1990,8 @@
       ],
       "scope": [],
       "title_not": [],
-      "use": "팀 QoS, 기본 QoS",
-      "why": "The two QoS kinds are 팀 QoS and 기본 QoS on every page."
+      "use": "`high`, `low` 같은 QoS 이름",
+      "why": "A tier goes by its own name, the same for every team."
     },
     {
       "not": [
@@ -2859,6 +2831,60 @@
         "name": "MAKEFLAGS",
         "reader": "GNU make",
         "value": "-j{n}"
+      }
+    ]
+  },
+  "tiers": {
+    "cpu": [
+      {
+        "default": true,
+        "max_cpus_per_person": null,
+        "max_seconds": 604800,
+        "name": "low",
+        "preempted_by": [
+          "high"
+        ],
+        "preempts": [],
+        "sessions": false,
+        "team_gpus": false
+      },
+      {
+        "default": false,
+        "max_cpus_per_person": 512,
+        "max_seconds": 86400,
+        "name": "high",
+        "preempted_by": [],
+        "preempts": [
+          "low"
+        ],
+        "sessions": false,
+        "team_gpus": false
+      }
+    ],
+    "gpu": [
+      {
+        "default": true,
+        "max_cpus_per_person": null,
+        "max_seconds": 86400,
+        "name": "low",
+        "preempted_by": [
+          "high"
+        ],
+        "preempts": [],
+        "sessions": false,
+        "team_gpus": false
+      },
+      {
+        "default": false,
+        "max_cpus_per_person": null,
+        "max_seconds": 86400,
+        "name": "high",
+        "preempted_by": [],
+        "preempts": [
+          "low"
+        ],
+        "sessions": false,
+        "team_gpus": false
       }
     ]
   },
