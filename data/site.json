@@ -1091,7 +1091,6 @@
   },
   "qos": [
     {
-      "by_time": null,
       "cpus_of_cpu_jobs": false,
       "gpu_default": true,
       "kinds": [
@@ -1131,7 +1130,6 @@
       ]
     },
     {
-      "by_time": null,
       "cpus_of_cpu_jobs": true,
       "gpu_default": false,
       "kinds": [
@@ -1171,7 +1169,6 @@
       ]
     },
     {
-      "by_time": null,
       "cpus_of_cpu_jobs": false,
       "gpu_default": false,
       "kinds": [
@@ -1284,7 +1281,6 @@
       "title_en": "Shared storage I/O",
       "values": {
         "io_cancel_spared_share": 0.06,
-        "io_logins_ended": false,
         "io_mounts": [
           "/data",
           "/home"
