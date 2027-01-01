@@ -227,16 +227,20 @@ sacct -j <JOBID> -X --format=JobID,State%30,ExitCode,Reason%30,AdminComment%40
 설치된 버전은 `module avail cuda`로 확인하세요. 원하는 버전이 없으면 CUDA가 포함된 [컨테이너](containers.md)를 쓰거나
 홈에 직접 설치하세요. -> [직접 설치하는 소프트웨어](modules.md#직접-설치하는-소프트웨어)
 
-### `/opt/ohpc/pub/anaconda3`를 찾을 수 없다고 나와요 { #anaconda }
+### conda 경로를 찾을 수 없다고 나와요 { #anaconda }
 
-공용 conda는 Miniforge입니다. 내가 만든 conda 환경은 그대로 쓸 수 있고, 예전 경로를 직접 적은 곳만 바꾸면 됩니다.
+공용 conda는 `/sw/software/miniforge` 하나이고 항상 최신 버전입니다. 내가 만든 conda 환경은 그대로 쓸 수 있고, 예전 경로나 버전을
+직접 적은 곳만 바꾸면 됩니다.
 
 | 예전 경로를 쓰는 곳 | 바꾸는 방법 |
 |---|---|
-| 스크립트의 `source /opt/ohpc/pub/anaconda3/etc/profile.d/conda.sh` | `module load miniforge`로 변경 |
-| 스크립트의 `/opt/ohpc/pub/anaconda3/bin/conda` | `module load miniforge`를 넣고 `conda`로 변경 |
-| 예전 Anaconda의 Python으로 만든 venv | [uv](modules.md#python-환경-uv)로 다시 만들기 |
-| `~/.bashrc`의 `conda initialize` 블록 | 그대로 두어도 됨 |
+| 스크립트에 적은 `source <경로>/etc/profile.d/conda.sh` | `module load miniforge`로 변경 |
+| 스크립트에 적은 `<경로>/bin/conda` | `module load miniforge`를 넣고 `conda`로 변경 |
+| `module load miniforge/<버전>` | 버전을 빼고 `module load miniforge`로 변경 |
+| 공용 conda의 Python으로 만든 venv | [uv](modules.md#python-환경-uv)로 다시 만들기 |
+| `~/.bashrc`의 `conda initialize` 블록 | 지워도 됨. 로그인하면 `conda`가 자동으로 로드됨 |
+
+예전 경로는 `/opt/ohpc/pub/anaconda3`와 `/sw/software/miniforge/<버전>`입니다.
 
 -> [Conda와 함께 쓸 때](modules.md#conda)
 
